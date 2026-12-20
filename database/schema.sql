@@ -195,3 +195,13 @@ CREATE TABLE IF NOT EXISTS activity_logs (
   details TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS ticker_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  text_ar TEXT NOT NULL,
+  link_url TEXT DEFAULT '/offers.html',
+  badge_text TEXT DEFAULT 'عرض',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

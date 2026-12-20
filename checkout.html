@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إتمام الطلب | كيكتي KIKATI</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-tag">الخطوة الأخيرة</span>
+      <h1>إتمام الطلب</h1>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" id="checkout-root"></div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+      const root = document.getElementById('checkout-root');
+
+      if (!KIKATI.cart.length) {
+        root.innerHTML = `
+          <div class="card-box" style="text-align:center;padding:56px 20px;">
+            <h2 style="font-weight:900;color:var(--kikati-brown);margin-bottom:10px;">سلتك فارغة حالياً</h2>
+            <p style="color:var(--kikati-muted);margin-bottom:20px;">اختر كيكتك المفضلة أولاً لإتمام الطلب.</p>
+            <a href="/products.html" class="btn btn-primary">تصفح المنتجات</a>
+          </div>
+        `;
+        return;
+      }
+
+      function computeTotals(deliveryType) {
+        const subtotal = KIKATI.getSubtotal();
+        let discount = 0;
+        if (KIKATI.coupon) {
+          discount = KIKATI.coupon.discount_type === 'percentage'
+            ? Math.round((subtotal * KIKATI.coupon.discount_value) / 100 * 100) / 100
+            : Math.min(subtotal, KIKATI.coupon.discount_value);
+        }
+        const freeThresh = Number(KIKATI.settings.free_delivery_threshold || 120);
+        const deliveryFee = deliveryType === 'pickup' ? 0 : ((subtotal - discount) >= freeThresh ? 0 : Number(KIKATI.settings.delivery_fee || 15));
+        const total = Math.max(0, Math.round((subtotal - discount + deliveryFee) * 100) / 100);
+        return { subtotal, discount, deliveryFee, total };
+      }
+
+      root.innerHTML = `
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start;">
+          <form id="checkout-form" class="card-box">
+            <h2 style="font-size:1.35rem;font-weight:900;color:var(--kikati-brown);margin-bottom:18px;">بيانات العميل والتوصيل</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="form-group">
+                <label class="form-label" for="co-name">الاسم الكامل *</label>
+                <input type="text" id="co-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="co-phone">رقم الجوال (السعودية) *</label>
+                <input type="tel" id="co-phone" class="form-control" placeholder="05XXXXXXXX" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="co-email">البريد الإلكتروني (اختياري)</label>
+              <input type="email" id="co-email" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">طريقة الاستلام</label>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="radio" name="delivery_type" value="delivery" checked /> توصيل للمنزل
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="radio" name="delivery_type" value="pickup" /> استلام من الفرع (مجاني)
+                </label>
+              </div>
+            </div>
+
+            <div id="delivery-fields">
+              <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px;">
+                <div class="form-group">
+                  <label class="form-label" for="co-city">المدينة</label>
+                  <input type="text" id="co-city" class="form-control" value="الرياض" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="co-address">العنوان بالتفصيل (الحي، الشارع) *</label>
+                  <input type="text" id="co-address" class="form-control" placeholder="مثال: حي الملقا، شارع أنس بن مالك" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="co-notes">ملاحظات إضافية (بطاقة إهداء، وقت التوصيل...)</label>
+              <textarea id="co-notes" rows="2" class="form-control"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">طريقة تأكيد الطلب والدفع</label>
+              <div style="display:grid;gap:10px;">
+                <label style="display:flex;align-items:center;gap:8px;padding:12px;border:1.5px solid var(--kikati-border);border-radius:12px;cursor:pointer;">
+                  <input type="radio" name="payment_method" value="whatsapp" checked />
+                  <span>تأكيد الطلب عبر واتساب والدفع عند الاستلام / التحويل</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;padding:12px;border:1.5px solid var(--kikati-border);border-radius:12px;cursor:pointer;">
+                  <input type="radio" name="payment_method" value="cod" />
+                  <span>الدفع نقداً / شبكة عند الاستلام</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" id="submit-order-btn" class="btn btn-primary" style="width:100%;font-size:1.05rem;">تأكيد وإرسال الطلب</button>
+          </form>
+
+          <div class="card-box" id="co-summary"></div>
+        </div>
+      `;
+
+      const renderSummary = () => {
+        const delType = document.querySelector('input[name="delivery_type"]:checked').value;
+        const { subtotal, discount, deliveryFee, total } = computeTotals(delType);
+        document.getElementById('co-summary').innerHTML = `
+          <h3 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">ملخص طلبك</h3>
+          <div style="display:grid;gap:10px;margin-bottom:16px;">
+            ${KIKATI.cart.map(i => `
+              <div style="display:flex;justify-content:space-between;font-size:0.9rem;border-bottom:1px solid var(--kikati-border);padding-bottom:8px;">
+                <span>${KIKATI.esc(i.name_ar)} (${KIKATI.esc(i.size)}) × ${i.quantity}</span>
+                <strong>${i.price * i.quantity} ر.س</strong>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:grid;gap:8px;font-size:0.95rem;">
+            <div style="display:flex;justify-content:space-between;"><span>المجموع الفرعي:</span><strong>${subtotal} ر.س</strong></div>
+            ${discount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--kikati-success);"><span>الخصم (${KIKATI.esc(KIKATI.coupon.code)}):</span><strong>-${discount} ر.س</strong></div>` : ''}
+            <div style="display:flex;justify-content:space-between;"><span>التوصيل:</span><strong>${deliveryFee === 0 ? 'مجاني' : `${deliveryFee} ر.س`}</strong></div>
+            <hr style="border:none;border-top:1px dashed var(--kikati-border);">
+            <div style="display:flex;justify-content:space-between;font-size:1.25rem;color:var(--kikati-pink);"><strong>الإجمالي النهائي:</strong><strong>${total} ر.س</strong></div>
+          </div>
+        `;
+      };
+
+      document.querySelectorAll('input[name="delivery_type"]').forEach(r => {
+        r.addEventListener('change', () => {
+          const isPickup = r.value === 'pickup';
+          document.getElementById('delivery-fields').style.display = isPickup ? 'none' : 'block';
+          document.getElementById('co-address').required = !isPickup;
+          renderSummary();
+        });
+      });
+
+      renderSummary();
+
+      document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submit-order-btn');
+        btn.disabled = true;
+        btn.textContent = 'جاري تسجيل الطلب...';
+        try {
+          const delType = document.querySelector('input[name="delivery_type"]:checked').value;
+          const payMethod = document.querySelector('input[name="payment_method"]:checked').value;
+          const payload = {
+            customer_name: document.getElementById('co-name').value.trim(),
+            customer_phone: document.getElementById('co-phone').value.trim(),
+            customer_email: document.getElementById('co-email').value.trim(),
+            delivery_type: delType,
+            delivery_city: document.getElementById('co-city').value.trim(),
+            delivery_address: document.getElementById('co-address').value.trim(),
+            delivery_notes: document.getElementById('co-notes').value.trim(),
+            payment_method: payMethod,
+            coupon_code: KIKATI.coupon?.code || null,
+            items: KIKATI.cart.map(i => ({
+              product_id: i.product_id,
+              size: i.size,
+              quantity: i.quantity
+            }))
+          };
+
+          const order = await KIKATI.apiPost('/api/public/orders', payload);
+          KIKATI.clearCart();
+
+          root.innerHTML = `
+            <div class="card-box" style="max-width:660px;margin:0 auto;text-align:center;padding:42px 28px;">
+              <div style="width:72px;height:72px;border-radius:50%;background:#DCFCE7;color:var(--kikati-success);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+                <i data-lucide="check-circle" style="width:40px;height:40px;"></i>
+              </div>
+              <h2 style="font-size:1.75rem;font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">تم استلام طلبك بنجاح!</h2>
+              <p style="color:var(--kikati-muted);margin-bottom:18px;">رقم طلبك هو: <strong style="color:var(--kikati-pink);font-size:1.15rem;">${KIKATI.esc(order.order_number)}</strong></p>
+              <div style="background:var(--kikati-cream);padding:18px;border-radius:16px;text-align:right;margin-bottom:22px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>المجموع الفرعي:</span><strong>${order.subtotal} ر.س</strong></div>
+                ${order.discount_amount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--kikati-success);margin-bottom:6px;"><span>الخصم:</span><strong>-${order.discount_amount} ر.س</strong></div>` : ''}
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>التوصيل:</span><strong>${order.delivery_fee === 0 ? 'مجاني' : `${order.delivery_fee} ر.س`}</strong></div>
+                <div style="display:flex;justify-content:space-between;font-size:1.15rem;color:var(--kikati-pink);"><strong>الإجمالي النهائي:</strong><strong>${order.total_amount} ر.س</strong></div>
+              </div>
+              <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="${KIKATI.esc(order.whatsapp_url)}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+                  <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+                  <span>إرسال تفاصيل الطلب عبر واتساب</span>
+                </a>
+                <a href="/index.html" class="btn btn-outline">العودة للرئيسية</a>
+              </div>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+        } catch (err) {
+          KIKATI.toast(err.message);
+          btn.disabled = false;
+          btn.textContent = 'تأكيد وإرسال الطلب';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

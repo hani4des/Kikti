@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كيكتي | KIKATI — متجر كيكة الدخن الفاخرة</title>
+  <meta name="description" content="متجر كيكتي المتخصص في تقديم أشهى أنواع كيكة الدخن الطازجة بالتمر، الجالكسي، النوتيلا واللوتس في المملكة العربية السعودية." />
+  <meta property="og:title" content="كيكتي | KIKATI — طعم أصيل وفائدة متكاملة" />
+  <meta property="og:description" content="اطلب الآن أشهى كيكات الدخن الطازجة يومياً بمكونات طبيعية 100%." />
+  <meta property="og:image" content="/assets/images/millet-dates-classic.png" />
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <!-- Hero Slider Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-slider">
+          <div class="hero-slides-track" id="hero-track">
+            <!-- Populated dynamically from /api/public/bootstrap -->
+          </div>
+          <div class="slider-controls" id="hero-dots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Showcase -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">نكهات كيكتي</span>
+          <h2 class="section-title">تشكيلة كيكات الدخن الفاخرة</h2>
+          <p class="section-subtitle">اختر نكهتك المفضلة المحضرة يومياً من أجود حبوب الدخن الطبيعية</p>
+        </div>
+        <div class="categories-grid" id="home-categories"></div>
+      </div>
+    </section>
+
+    <!-- Best-Selling & Featured Products -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">الأكثر طلباً</span>
+          <h2 class="section-title">منتجاتنا المميزة</h2>
+          <p class="section-subtitle">كيكات دخن طازجة بسعر يبدأ من 40 ريال فقط مع تغليف فاخر يناسب ضيافتك</p>
+        </div>
+        <div class="products-grid" id="home-products"></div>
+        <div style="text-align:center;margin-top:36px;">
+          <a href="/products.html" class="btn btn-brown">عرض جميع المنتجات &larr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Offer Banner -->
+    <section class="section" id="home-offer-section">
+      <div class="container" id="home-featured-offer"></div>
+    </section>
+
+    <!-- Why Choose KIKATI -->
+    <section class="section section-alt" id="why-kikati-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">جودة كيكتي</span>
+          <h2 class="section-title" id="why-title">لماذا تختار كيكتي؟</h2>
+          <p class="section-subtitle" id="why-subtitle">نجمع بين الأصالة والجودة العالية في كل قطعة</p>
+        </div>
+        <div class="features-grid" id="why-items"></div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">تجارب عملائنا</span>
+          <h2 class="section-title">ماذا يقول عشاق كيكتي؟</h2>
+          <p class="section-subtitle">آراء حقيقية لعملاء جربوا كيكة الدخن من كيكتي</p>
+        </div>
+        <div class="testimonials-grid" id="home-testimonials"></div>
+      </div>
+    </section>
+
+    <!-- Social / Instagram Gallery -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">@kikati.sa</span>
+          <h2 class="section-title">لقطات شهية من مطبخ كيكتي</h2>
+          <p class="section-subtitle">صور حقيقية لمنتجاتنا الطازجة وتغليف الهدايا الفاخر</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;">
+          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-dates-classic.png" alt="كيكة الدخن بالتمر" loading="lazy"></a>
+          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-galaxy.png" alt="كيكة الدخن بالجالكسي" loading="lazy"></a>
+          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-lotus.png" alt="كيكة الدخن باللوتس" loading="lazy"></a>
+          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-nutella.png" alt="كيكة الدخن بالنوتيلا" loading="lazy"></a>
+          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-dates-loaf.png" alt="قالب الدخن بالتمر" loading="lazy"></a>
+          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-dates-royal.png" alt="كيكة الدخن الملكية" loading="lazy"></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="section">
+      <div class="container">
+        <div class="newsletter-box reveal">
+          <div>
+            <h2 style="font-size:1.6rem;font-weight:900;margin-bottom:6px;">اشترك في نشرة كيكتي البريدية 🍰</h2>
+            <p style="color:#E7D5C6;">احصل على أكواد خصم حصرية وإشعارات بالنكهات الموسمية الجديدة.</p>
+          </div>
+          <form class="newsletter-form" id="newsletter-form">
+            <input type="email" id="newsletter-email" placeholder="أدخل بريدك الإلكتروني..." required />
+            <button type="submit" class="btn btn-primary">اشترك الآن</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+
+      // 1. Hero Slider
+      const track = document.getElementById('hero-track');
+      const dotsWrap = document.getElementById('hero-dots');
+      const heroBanners = (KIKATI.banners || []).filter(b => b.placement === 'hero');
+      const slides = heroBanners.length ? heroBanners : [{
+        title_ar: 'كيكة الدخن بالتمر.. طعم أصيل وفائدة متكاملة',
+        subtitle_ar: 'مخبوزة طازجة يومياً من أجود حبوب الدخن والتمر الطبيعي',
+        description_ar: 'استمتع بمذاق كيكتي الفريد بسعر 40 ريال فقط!',
+        image_url: '/assets/images/millet-dates-classic.png',
+        cta_text: 'اطلب الآن',
+        cta_link: '/products.html',
+        badge_text: '40 ريال فقط'
+      }];
+
+      track.innerHTML = slides.map(s => `
+        <div class="hero-slide">
+          <div>
+            ${s.badge_text ? `<span class="hero-badge">✨ ${KIKATI.esc(s.badge_text)}</span>` : ''}
+            <h1 class="hero-title">${KIKATI.esc(s.title_ar)}</h1>
+            <p class="hero-subtitle">${KIKATI.esc(s.subtitle_ar || '')}</p>
+            <p class="hero-desc">${KIKATI.esc(s.description_ar || '')}</p>
+            <div class="hero-cta-group">
+              <a href="${KIKATI.esc(s.cta_link || '/products.html')}" class="btn btn-primary">${KIKATI.esc(s.cta_text || 'اطلب الآن')}</a>
+              <a href="https://wa.me/${KIKATI.esc(KIKATI.settings.whatsapp)}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+                <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+                <span>اطلب عبر واتساب</span>
+              </a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <img src="${KIKATI.esc(s.image_url)}" alt="${KIKATI.esc(s.title_ar)}" />
+          </div>
+        </div>
+      `).join('');
+
+      let activeSlide = 0;
+      const updateSlider = (idx) => {
+        activeSlide = (idx + slides.length) % slides.length;
+        // RTL: positive translateX moves slides rightwards
+        track.style.transform = `translateX(${activeSlide * 100}%)`;
+        dotsWrap.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === activeSlide));
+      };
+
+      dotsWrap.innerHTML = slides.map((_, i) => `<button type="button" class="slider-dot ${i === 0 ? 'active' : ''}" aria-label="شريحة ${i + 1}"></button>`).join('');
+      dotsWrap.querySelectorAll('.slider-dot').forEach((d, i) => d.addEventListener('click', () => updateSlider(i)));
+      if (slides.length > 1) setInterval(() => updateSlider(activeSlide + 1), 5500);
+
+      // 2. Categories
+      const catEl = document.getElementById('home-categories');
+      catEl.innerHTML = KIKATI.categories.map(c => `
+        <a href="/products.html?category=${encodeURIComponent(c.slug)}" class="category-card reveal">
+          <div class="category-img-wrap">
+            <img src="${KIKATI.esc(c.image_url || '/assets/images/millet-dates-classic.png')}" alt="${KIKATI.esc(c.name_ar)}" loading="lazy" />
+          </div>
+          <h3>${KIKATI.esc(c.name_ar)}</h3>
+          <p>${KIKATI.esc(c.description || '')}</p>
+        </a>
+      `).join('');
+
+      // 3. Featured Products
+      try {
+        const products = await KIKATI.apiGet('/api/public/products?featured=1');
+        const prodEl = document.getElementById('home-products');
+        prodEl.innerHTML = products.map(p => KIKATI.renderProductCard(p)).join('');
+        KIKATI.bindProductEvents(prodEl, products);
+      } catch (e) { console.error(e); }
+
+      // 4. Featured Offer
+      try {
+        const offers = await KIKATI.apiGet('/api/public/offers');
+        const featOffer = offers.find(o => o.is_featured) || offers[0];
+        if (featOffer) {
+          document.getElementById('home-featured-offer').innerHTML = `
+            <div class="offer-card reveal">
+              <div class="offer-media">
+                <img src="${KIKATI.esc(featOffer.banner_image || '/assets/images/millet-nutella.png')}" alt="${KIKATI.esc(featOffer.title_ar)}" />
+              </div>
+              <div class="offer-content">
+                <span class="section-tag" style="align-self:flex-start;">${KIKATI.esc(featOffer.badge_text || 'عرض خاص')}</span>
+                <h2 style="font-size:1.75rem;font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">${KIKATI.esc(featOffer.title_ar)}</h2>
+                <p style="color:var(--kikati-pink);font-weight:700;margin-bottom:10px;">${KIKATI.esc(featOffer.subtitle_ar || '')}</p>
+                <p style="color:var(--kikati-muted);margin-bottom:20px;">${KIKATI.esc(featOffer.description_ar || '')}</p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                  <a href="${KIKATI.esc(featOffer.cta_link || '/offers.html')}" class="btn btn-primary">${KIKATI.esc(featOffer.cta_text || 'اطلب العرض')}</a>
+                  <a href="/offers.html" class="btn btn-outline">جميع العروض</a>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          document.getElementById('home-offer-section').style.display = 'none';
+        }
+      } catch (e) { console.error(e); }
+
+      // 5. Why KIKATI section
+      const whySec = KIKATI.sections?.home?.why_kikati;
+      if (whySec) {
+        document.getElementById('why-title').textContent = whySec.title_ar;
+        document.getElementById('why-subtitle').textContent = whySec.subtitle_ar || '';
+        const items = whySec.content?.items || [];
+        document.getElementById('why-items').innerHTML = items.map(it => `
+          <div class="feature-card reveal">
+            <div class="feature-icon"><i data-lucide="${KIKATI.esc(it.icon || 'sparkles')}"></i></div>
+            <h3>${KIKATI.esc(it.title)}</h3>
+            <p>${KIKATI.esc(it.desc)}</p>
+          </div>
+        `).join('');
+      }
+
+      // 6. Testimonials
+      try {
+        const tests = await KIKATI.apiGet('/api/public/testimonials');
+        document.getElementById('home-testimonials').innerHTML = tests.map(t => `
+          <div class="testimonial-card reveal">
+            <div class="stars">${'★'.repeat(t.rating || 5)}</div>
+            <p class="testimonial-text">"${KIKATI.esc(t.comment_ar)}"</p>
+            <div class="testimonial-author">${KIKATI.esc(t.customer_name)}</div>
+            <div class="testimonial-prod">${KIKATI.esc(t.product_name || '')}</div>
+          </div>
+        `).join('');
+      } catch (e) { console.error(e); }
+
+      // 7. Newsletter
+      document.getElementById('newsletter-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('newsletter-email').value.trim();
+        try {
+          await KIKATI.apiPost('/api/public/newsletter', { email });
+          KIKATI.toast('تم اشتراكك بنجاح في نشرة كيكتي!');
+          e.target.reset();
+        } catch (err) {
+          KIKATI.toast(err.message);
+        }
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+      KIKATI.initScrollReveal();
+    })();
+  </script>
+</body>
+</html>

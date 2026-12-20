@@ -1,0 +1,6 @@
+node_modules
+.env
+kikati-website.zip
+database/kikati.db
+database/kikati.db-shm
+database/kikati.db-wal

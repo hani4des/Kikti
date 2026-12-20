@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سلة التسوق | كيكتي KIKATI</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-tag">مراجعة الطلب</span>
+      <h1>سلة التسوق</h1>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" id="cart-page-root"></div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+      const root = document.getElementById('cart-page-root');
+
+      function renderCartPage() {
+        if (!KIKATI.cart.length) {
+          root.innerHTML = `
+            <div class="card-box" style="text-align:center;padding:56px 20px;">
+              <i data-lucide="shopping-bag" style="width:56px;height:56px;margin:0 auto 14px;color:var(--kikati-pink);opacity:0.6;"></i>
+              <h2 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">سلة التسوق فارغة</h2>
+              <p style="color:var(--kikati-muted);margin-bottom:22px;">أضف أشهى كيكات الدخن الطازجة إلى سلتك الآن.</p>
+              <a href="/products.html" class="btn btn-primary">تصفح المنتجات</a>
+            </div>
+          `;
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        const subtotal = KIKATI.getSubtotal();
+        let discount = 0;
+        if (KIKATI.coupon) {
+          discount = KIKATI.coupon.discount_type === 'percentage'
+            ? Math.round((subtotal * KIKATI.coupon.discount_value) / 100 * 100) / 100
+            : Math.min(subtotal, KIKATI.coupon.discount_value);
+        }
+        const freeThresh = Number(KIKATI.settings.free_delivery_threshold || 120);
+        const deliveryFee = (subtotal - discount) >= freeThresh ? 0 : Number(KIKATI.settings.delivery_fee || 15);
+        const total = Math.max(0, Math.round((subtotal - discount + deliveryFee) * 100) / 100);
+
+        root.innerHTML = `
+          <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start;">
+            <div class="card-box">
+              <h2 style="font-size:1.3rem;font-weight:900;color:var(--kikati-brown);margin-bottom:16px;">المنتجات المختارة (${KIKATI.cart.length})</h2>
+              <div style="display:grid;gap:14px;">
+                ${KIKATI.cart.map(item => `
+                  <div style="display:flex;gap:16px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--kikati-border);flex-wrap:wrap;">
+                    <img src="${KIKATI.esc(item.image)}" alt="${KIKATI.esc(item.name_ar)}" style="width:92px;height:72px;border-radius:12px;object-fit:cover;">
+                    <div style="flex:1;min-width:160px;">
+                      <div style="font-weight:800;color:var(--kikati-brown);">${KIKATI.esc(item.name_ar)}</div>
+                      <div style="font-size:0.85rem;color:var(--kikati-muted);">${KIKATI.esc(item.size)} — ${item.price} ر.س للقطعة</div>
+                    </div>
+                    <div class="qty-control">
+                      <button type="button" onclick="window.cartMod('${KIKATI.esc(item.key)}', -1)">-</button>
+                      <span>${item.quantity}</span>
+                      <button type="button" onclick="window.cartMod('${KIKATI.esc(item.key)}', 1)">+</button>
+                    </div>
+                    <strong style="min-width:75px;text-align:left;color:var(--kikati-pink);">${item.price * item.quantity} ر.س</strong>
+                    <button type="button" onclick="window.cartDel('${KIKATI.esc(item.key)}')" class="icon-btn" style="color:var(--kikati-danger);" title="حذف">
+                      <i data-lucide="trash-2" style="width:17px;height:17px;"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card-box">
+              <h2 style="font-size:1.3rem;font-weight:900;color:var(--kikati-brown);margin-bottom:16px;">ملخص الطلب</h2>
+              <form id="coupon-form" style="display:flex;gap:8px;margin-bottom:18px;">
+                <input type="text" id="coupon-input" class="form-control" placeholder="كود الخصم (مثال: WELCOME15)" value="${KIKATI.esc(KIKATI.coupon?.code || '')}">
+                <button type="submit" class="btn btn-brown btn-sm">تطبيق</button>
+              </form>
+              <div style="display:grid;gap:10px;font-size:0.96rem;margin-bottom:18px;">
+                <div style="display:flex;justify-content:space-between;"><span>المجموع الفرعي:</span><strong>${subtotal} ر.س</strong></div>
+                ${discount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--kikati-success);"><span>الخصم (${KIKATI.esc(KIKATI.coupon.code)}):</span><strong>-${discount} ر.س</strong></div>` : ''}
+                <div style="display:flex;justify-content:space-between;"><span>رسوم التوصيل:</span><strong>${deliveryFee === 0 ? 'مجاني' : `${deliveryFee} ر.س`}</strong></div>
+                <hr style="border:none;border-top:1px dashed var(--kikati-border);">
+                <div style="display:flex;justify-content:space-between;font-size:1.2rem;color:var(--kikati-pink);"><strong>الإجمالي:</strong><strong>${total} ر.س</strong></div>
+              </div>
+              <div style="display:grid;gap:10px;">
+                <a href="/checkout.html" class="btn btn-primary">متابعة لإتمام الطلب</a>
+                <a href="${KIKATI.buildWhatsAppCartUrl()}" target="_blank" rel="noopener" class="btn btn-whatsapp">إرسال السلة عبر واتساب</a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('coupon-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const code = document.getElementById('coupon-input').value.trim();
+          if (!code) {
+            KIKATI.coupon = null;
+            localStorage.removeItem('kikati_coupon_v1');
+            renderCartPage();
+            return;
+          }
+          try {
+            const data = await KIKATI.apiPost('/api/public/coupons/validate', { code, subtotal });
+            KIKATI.coupon = data;
+            localStorage.setItem('kikati_coupon_v1', JSON.stringify(data));
+            KIKATI.toast(`تم تطبيق كود الخصم ${data.code}!`);
+            renderCartPage();
+          } catch (err) {
+            KIKATI.toast(err.message);
+          }
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      window.cartMod = (key, delta) => { KIKATI.updateQty(key, delta); renderCartPage(); };
+      window.cartDel = (key) => { KIKATI.removeFromCart(key); renderCartPage(); };
+
+      renderCartPage();
+    })();
+  </script>
+</body>
+</html>

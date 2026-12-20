@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>من نحن | كيكتي KIKATI</title>
+  <meta name="description" content="تعرف على قصة كيكتي، رؤيتنا ورسالتنا في تقديم أشهى كيكات الدخن الصحية الطازجة يومياً." />
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-tag">قصة شغف</span>
+      <h1>من نحن — كيكتي | <span class="font-brand-en">KIKATI</span></h1>
+      <p style="color:var(--kikati-muted);max-width:620px;margin:0 auto;">نجمع بين أصالة الدخن السعودي وفنون الحلويات العصرية لنقدم لكم مذاقاً طبيعياً لا يُنسى.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px;align-items:center;margin-bottom:56px;">
+        <div class="reveal">
+          <span class="section-tag">حكايتنا</span>
+          <h2 class="section-title" id="about-title" style="text-align:right;">قصتنا في كيكتي</h2>
+          <p id="about-p1" style="margin-bottom:14px;color:var(--kikati-text);font-size:1.02rem;"></p>
+          <p id="about-p2" style="margin-bottom:22px;color:var(--kikati-muted);"></p>
+          <a href="/products.html" class="btn btn-primary">تذوق منتجاتنا الآن</a>
+        </div>
+        <div class="reveal" style="border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg);border:3px solid #fff;">
+          <img src="/assets/images/millet-dates-royal.png" alt="كيكة الدخن الملكية من كيكتي" style="width:100%;object-fit:cover;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-bottom:56px;">
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="eye"></i></div>
+          <h3 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">رؤيتنا</h3>
+          <p id="about-vision" style="color:var(--kikati-muted);"></p>
+        </div>
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="target"></i></div>
+          <h3 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">رسالتنا</h3>
+          <p id="about-mission" style="color:var(--kikati-muted);"></p>
+        </div>
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="award"></i></div>
+          <h3 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">التزامنا بالجودة</h3>
+          <p style="color:var(--kikati-muted);">نستخدم مكونات طبيعية 100% خالية من المواد الحافظة، مع تغليف أنيق يحفظ الطزاجة والنكهة حتى باب منزلك.</p>
+        </div>
+      </div>
+
+      <div class="card-box reveal" style="background:linear-gradient(135deg,var(--kikati-pink-soft),#FFFDF9);text-align:center;padding:42px 24px;">
+        <h2 class="section-title">فوائد الدخن والتمر في كل قطعة</h2>
+        <p style="max-width:720px;margin:0 auto 24px;color:var(--kikati-muted);">
+          كيكة الدخن ليست مجرد حلوى لذيذة؛ إنها مصدر طبيعي للطاقة، غنية بالألياف لتحسين الهضم، خالية من الجلوتين، ومصدر غني بالمعادن مثل الحديد والمغنيسيوم.
+        </p>
+        <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+          <a href="/products.html" class="btn btn-primary">تصفح الكيكات</a>
+          <a href="/contact.html" class="btn btn-outline">تواصل معنا</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+      const story = KIKATI.sections?.about?.story;
+      if (story) {
+        document.getElementById('about-title').textContent = story.title_ar;
+        document.getElementById('about-p1').textContent = story.content?.paragraph1 || '';
+        document.getElementById('about-p2').textContent = story.content?.paragraph2 || '';
+        document.getElementById('about-vision').textContent = story.content?.vision || '';
+        document.getElementById('about-mission').textContent = story.content?.mission || '';
+      }
+      if (window.lucide) window.lucide.createIcons();
+      KIKATI.initScrollReveal();
+    })();
+  </script>
+</body>
+</html>

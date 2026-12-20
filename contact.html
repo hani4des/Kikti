@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تواصل معنا | كيكتي KIKATI</title>
+  <meta name="description" content="تواصل مع متجر كيكتي عبر الهاتف، الواتساب، البريد الإلكتروني، أو تتبع حالة طلبك بسهولة." />
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-tag">نحن هنا لخدمتك</span>
+      <h1>تواصل معنا</h1>
+      <p style="color:var(--kikati-muted);max-width:600px;margin:0 auto;">يسعدنا استقبال استفساراتكم وطلباتكم الخاصة على مدار الأسبوع.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:28px;margin-bottom:56px;">
+        <!-- Contact Form -->
+        <div class="card-box">
+          <h2 style="font-size:1.4rem;font-weight:900;color:var(--kikati-brown);margin-bottom:18px;">أرسل لنا رسالة</h2>
+          <form id="contact-form">
+            <div class="form-group">
+              <label class="form-label" for="c-name">الاسم الكامل *</label>
+              <input type="text" id="c-name" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-phone">رقم الجوال *</label>
+              <input type="tel" id="c-phone" class="form-control" placeholder="05XXXXXXXX" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-email">البريد الإلكتروني</label>
+              <input type="email" id="c-email" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-subject">الموضوع</label>
+              <input type="text" id="c-subject" class="form-control" placeholder="استفسار عن طلب / مناسبة خاصة" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-msg">رسالتك *</label>
+              <textarea id="c-msg" rows="4" class="form-control" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">إرسال الرسالة</button>
+          </form>
+        </div>
+
+        <!-- Contact Details & Order Tracking -->
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          <div class="card-box">
+            <h2 style="font-size:1.4rem;font-weight:900;color:var(--kikati-brown);margin-bottom:16px;">بيانات التواصل المباشر</h2>
+            <div style="display:grid;gap:14px;font-size:0.98rem;">
+              <div>📞 <strong>الهاتف:</strong> <a id="info-phone" href="tel:0566449774">0566449774</a></div>
+              <div>💬 <strong>واتساب:</strong> <a id="info-wa" href="https://wa.me/966566449774" target="_blank" rel="noopener">0566449774</a></div>
+              <div>✉️ <strong>البريد الإلكتروني:</strong> <a id="info-email" href="mailto:order@kikaty.com">order@kikaty.com</a></div>
+              <div>📍 <strong>الموقع:</strong> <span id="info-address">المملكة العربية السعودية - الرياض</span></div>
+              <div>🕒 <strong>ساعات العمل:</strong> <span id="info-hours">يومياً من 9:00 صباحاً حتى 11:00 مساءً</span></div>
+            </div>
+            <div style="margin-top:20px;">
+              <a id="direct-wa-btn" href="https://wa.me/966566449774" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width:100%;">
+                <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+                <span>تحدث معنا الآن عبر واتساب</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="card-box" id="track">
+            <h2 style="font-size:1.3rem;font-weight:900;color:var(--kikati-brown);margin-bottom:10px;">تتبع حالة طلبك</h2>
+            <p style="font-size:0.88rem;color:var(--kikati-muted);margin-bottom:14px;">أدخل رقم الطلب (مثال: KIK-2026-1001) لمعرفة حالته الحالية.</p>
+            <form id="track-form" style="display:flex;gap:10px;">
+              <input type="text" id="track-input" class="form-control" placeholder="KIK-2026-XXXX" required />
+              <button type="submit" class="btn btn-brown">تتبع</button>
+            </form>
+            <div id="track-result" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <section>
+        <div class="section-header" style="margin-bottom:28px;">
+          <span class="section-tag">الأسئلة الشائعة</span>
+          <h2 class="section-title">إجابات على أكثر الاستفسارات شيوعاً</h2>
+        </div>
+        <div id="faqs-list" style="display:grid;gap:14px;max-width:860px;margin:0 auto;"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+
+      document.getElementById('info-phone').textContent = KIKATI.settings.phone;
+      document.getElementById('info-phone').href = `tel:${KIKATI.settings.phone}`;
+      document.getElementById('info-wa').textContent = KIKATI.settings.phone;
+      document.getElementById('info-wa').href = `https://wa.me/${KIKATI.settings.whatsapp}`;
+      document.getElementById('direct-wa-btn').href = `https://wa.me/${KIKATI.settings.whatsapp}`;
+      document.getElementById('info-email').textContent = KIKATI.settings.email;
+      document.getElementById('info-email').href = `mailto:${KIKATI.settings.email}`;
+      document.getElementById('info-address').textContent = KIKATI.settings.address_ar;
+      document.getElementById('info-hours').textContent = KIKATI.settings.working_hours_ar;
+
+      document.getElementById('contact-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await KIKATI.apiPost('/api/public/contact', {
+            name: document.getElementById('c-name').value,
+            phone: document.getElementById('c-phone').value,
+            email: document.getElementById('c-email').value,
+            subject: document.getElementById('c-subject').value,
+            message: document.getElementById('c-msg').value
+          });
+          KIKATI.toast('تم إرسال رسالتك بنجاح! شكراً لتواصلك مع كيكتي.');
+          e.target.reset();
+        } catch (err) {
+          KIKATI.toast(err.message);
+        }
+      });
+
+      const statusLabels = {
+        pending: 'قيد المراجعة',
+        confirmed: 'تم التأكيد',
+        preparing: 'جاري التحضير والخبز',
+        out_for_delivery: 'في طريق التوصيل',
+        delivered: 'تم التوصيل',
+        cancelled: 'ملغي'
+      };
+
+      document.getElementById('track-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const num = document.getElementById('track-input').value.trim();
+        const resBox = document.getElementById('track-result');
+        resBox.innerHTML = 'جاري البحث...';
+        try {
+          const order = await KIKATI.apiGet(`/api/public/orders/track/${encodeURIComponent(num)}`);
+          resBox.innerHTML = `
+            <div style="background:var(--kikati-cream);padding:14px;border-radius:12px;border:1px solid var(--kikati-border);">
+              <div><strong>رقم الطلب:</strong> ${KIKATI.esc(order.order_number)}</div>
+              <div><strong>العميل:</strong> ${KIKATI.esc(order.customer_name)}</div>
+              <div><strong>الحالة الحالية:</strong> <span style="color:var(--kikati-pink);font-weight:800;">${statusLabels[order.status] || order.status}</span></div>
+              <div><strong>الإجمالي:</strong> ${order.total_amount} ر.س</div>
+            </div>
+          `;
+        } catch (err) {
+          resBox.innerHTML = `<span style="color:var(--kikati-danger);font-weight:700;">${KIKATI.esc(err.message)}</span>`;
+        }
+      });
+
+      try {
+        const faqs = await KIKATI.apiGet('/api/public/faqs');
+        document.getElementById('faqs-list').innerHTML = faqs.map(f => `
+          <details class="card-box" style="padding:18px 22px;cursor:pointer;">
+            <summary style="font-weight:800;color:var(--kikati-brown);font-size:1.03rem;">${KIKATI.esc(f.question_ar)}</summary>
+            <p style="margin-top:10px;color:var(--kikati-muted);">${KIKATI.esc(f.answer_ar)}</p>
+          </details>
+        `).join('');
+      } catch (e) { console.error(e); }
+
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

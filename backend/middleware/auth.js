@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { db } = require('../config/db');
+const { queryOne, execute } = require('../config/db');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kikati_dev_jwt_secret_2026_x9k2m8p4';
 
@@ -11,7 +11,7 @@ function signAdminToken(admin) {
   );
 }
 
-function requireAdmin(req, res, next) {
+async function requireAdmin(req, res, next) {
   try {
     let token = null;
     const authHeader = req.headers.authorization;
@@ -26,7 +26,7 @@ function requireAdmin(req, res, next) {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
-    const admin = db.prepare('SELECT id, username, email, full_name, role, is_active FROM admins WHERE id = ?').get(decoded.id);
+    const admin = await queryOne('SELECT id, username, email, full_name, role, is_active FROM admins WHERE id = ?', [decoded.id]);
     if (!admin || !admin.is_active) {
       return res.status(401).json({ success: false, message: 'الجلسة غير صالحة أو الحساب معطل.' });
     }
@@ -47,18 +47,18 @@ function requireRole(...roles) {
   };
 }
 
-function logActivity(admin, action, entityType = null, entityId = null, details = null) {
+async function logActivity(admin, action, entityType = null, entityId = null, details = null) {
   try {
-    db.prepare(`
-      INSERT INTO activity_logs (admin_id, admin_username, action, entity_type, entity_id, details)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `).run(
-      admin ? admin.id : null,
-      admin ? admin.username : 'system',
-      action,
-      entityType,
-      entityId !== null && entityId !== undefined ? String(entityId) : null,
-      details
+    await execute(
+      'INSERT INTO activity_logs (admin_id, admin_username, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?, ?)',
+      [
+        admin ? admin.id : null,
+        admin ? admin.username : 'system',
+        action,
+        entityType,
+        entityId !== null && entityId !== undefined ? String(entityId) : null,
+        details
+      ]
     );
   } catch (e) {
     console.error('Failed to log activity:', e.message);

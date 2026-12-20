@@ -315,11 +315,11 @@
       }
 
       // 6. Testimonials
-      async function loadTestimonials() {
+      async function loadTestimonials(highlightNewest = false) {
         try {
           const tests = await KIKATI.apiGet('/api/public/testimonials');
-          document.getElementById('home-testimonials').innerHTML = tests.map(t => `
-            <div class="testimonial-card reveal visible">
+          document.getElementById('home-testimonials').innerHTML = tests.map((t, idx) => `
+            <div class="testimonial-card reveal visible ${highlightNewest && idx === 0 ? 'just-added' : ''}">
               <div class="stars">${'★'.repeat(t.rating || 5)}</div>
               <p class="testimonial-text">"${KIKATI.esc(t.comment_ar)}"</p>
               <div class="testimonial-author">${KIKATI.esc(t.customer_name)}</div>
@@ -351,7 +351,7 @@
           KIKATI.toast('شكراً لمشاركة رأيك معنا! تم نشر تقييمك بنجاح.');
           e.target.reset();
           document.getElementById('review-form-card').style.display = 'none';
-          await loadTestimonials();
+          await loadTestimonials(true);
         } catch (err) {
           KIKATI.toast(err.message);
         } finally {

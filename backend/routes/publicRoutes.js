@@ -170,10 +170,48 @@ router.get('/offers', (req, res) => {
 // Testimonials
 router.get('/testimonials', (req, res) => {
   try {
-    const rows = db.prepare('SELECT * FROM testimonials WHERE is_active = 1 ORDER BY id DESC').all();
+    const rows = db.prepare('SELECT id, customer_name, rating, comment_ar, product_name, created_at FROM testimonials WHERE is_active = 1 ORDER BY id DESC').all();
     res.json({ success: true, data: rows });
   } catch (err) {
     res.status(500).json({ success: false, message: 'تعذر تحميل آراء العملاء.' });
+  }
+});
+
+router.post('/testimonials', (req, res) => {
+  try {
+    const name = String(req.body.customer_name || '').trim();
+    const email = String(req.body.customer_email || '').trim().toLowerCase();
+    const comment = String(req.body.comment_ar || '').trim();
+    const productName = String(req.body.product_name || '').trim();
+    const rating = Math.min(5, Math.max(1, parseInt(req.body.rating, 10) || 5));
+
+    if (name.length < 2) {
+      return res.status(400).json({ success: false, message: 'يرجى إدخال الاسم الكامل.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: 'يرجى إدخال بريد إلكتروني صحيح.' });
+    }
+    if (comment.length < 5 || comment.length > 500) {
+      return res.status(400).json({ success: false, message: 'يرجى كتابة رأيك (من 5 إلى 500 حرف).' });
+    }
+
+    const r = db.prepare(`
+      INSERT INTO testimonials (customer_name, customer_email, rating, comment_ar, product_name, is_active)
+      VALUES (?, ?, ?, ?, ?, 1)
+    `).run(name, email, rating, comment, productName);
+
+    res.status(201).json({
+      success: true,
+      data: {
+        id: r.lastInsertRowid,
+        customer_name: name,
+        rating,
+        comment_ar: comment,
+        product_name: productName
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'تعذر حفظ رأيك حالياً، يرجى المحاولة لاحقاً.' });
   }
 });
 

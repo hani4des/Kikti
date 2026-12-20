@@ -392,6 +392,35 @@ function seedIfEmpty() {
       mission: 'تقديم منتجات طازجة يومياً من مكونات طبيعية 100% بمعايير جودة فائقة وتجربة طلب سلسة وسريعة.'
     }), 1);
   }
+
+  // Ensure new controllable sections (services & gallery) exist even on already-seeded DBs
+  const insertSecIgnore = db.prepare(`
+    INSERT OR IGNORE INTO sections (page_key, section_key, title_ar, subtitle_ar, content_json, is_visible, sort_order)
+    VALUES (?, ?, ?, ?, ?, 1, ?)
+  `);
+
+  insertSecIgnore.run('services', 'offerings', 'ماذا نقدم في كيكتي؟', 'تجربة متكاملة من الخبز الطازج حتى التغليف الفاخر والتوصيل السريع لجميع مناسباتكم.', JSON.stringify({
+    items: [
+      { icon: 'flame', title: 'كيكات دخن طازجة يومياً', desc: 'نخبز كل طلب طازجاً في نفس اليوم باستخدام دقيق الدخن البلدي الفاخر لضمان طراوة مثالية ومذاق دافئ.' },
+      { icon: 'layers', title: 'نكهات وحشوات متعددة', desc: 'من التمر الطبيعي الأصيل وحبة البركة إلى الجالكسي والنوتيلا واللوتس بيسكوف لتناسب جميع الأذواق.' },
+      { icon: 'sparkles', title: 'طلبات الكيك المخصصة', desc: 'نوفر تجهيز طلبات خاصة حسب اختيارك للحجم والنكهة ومستوى التحلية لتلبية رغباتك بدقة.' },
+      { icon: 'party-popper', title: 'كيكات المناسبات والجمعات', desc: 'صوانٍ عائلية وتوزيعات ميني أنيقة للأعياد، التخرج، حفلات الاستقبال، والاجتماعات الرسمية.' },
+      { icon: 'gift', title: 'باقات وبوكسات الهدايا', desc: 'تغليف كيكتي الرسمي الفاخر مع إمكانية إضافة بطاقة إهداء مخصصة لمن تحب.' },
+      { icon: 'calendar-heart', title: 'إصدارات موسمية وحصرية', desc: 'تشكيلات خاصة لرمضان والأعياد والشتاء بنكهات غنية مثل التمر الملكي والعسل والهيل.' }
+    ]
+  }), 1);
+
+  insertSecIgnore.run('home', 'gallery', 'لقطات شهية من مطبخ كيكتي', 'صور حقيقية لمنتجاتنا الطازجة وتغليف الهدايا الفاخر', JSON.stringify({
+    tag: '@kikati.sa',
+    images: [
+      { url: '/assets/images/millet-dates-classic.png', alt: 'كيكة الدخن بالتمر', link: '/products.html' },
+      { url: '/assets/images/millet-galaxy.png', alt: 'كيكة الدخن بالجالكسي', link: '/products.html' },
+      { url: '/assets/images/millet-lotus.png', alt: 'كيكة الدخن باللوتس', link: '/products.html' },
+      { url: '/assets/images/millet-nutella.png', alt: 'كيكة الدخن بالنوتيلا', link: '/products.html' },
+      { url: '/assets/images/millet-dates-loaf.png', alt: 'قالب الدخن بالتمر', link: '/products.html' },
+      { url: '/assets/images/millet-dates-royal.png', alt: 'كيكة الدخن الملكية', link: '/products.html' }
+    ]
+  }), 2);
 }
 
 seedIfEmpty();

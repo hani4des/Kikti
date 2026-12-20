@@ -65,7 +65,17 @@
             </div>
 
             <div>
-              <span class="section-tag">${KIKATI.esc(p.category_name || 'كيكتي')}</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <span class="section-tag" style="margin:0;">${KIKATI.esc(p.category_name || 'كيكتي')}</span>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" id="pd-share-btn" class="icon-btn" title="مشاركة المنتج" aria-label="مشاركة المنتج" style="width:38px;height:38px;">
+                    <i data-lucide="share-2" style="width:17px;height:17px;"></i>
+                  </button>
+                  <button type="button" id="pd-copy-btn" class="icon-btn" title="نسخ الرابط المختصر" aria-label="نسخ الرابط المختصر" style="width:38px;height:38px;">
+                    <i data-lucide="link" style="width:17px;height:17px;"></i>
+                  </button>
+                </div>
+              </div>
               <h1 style="font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:900;color:var(--kikati-brown);margin-bottom:10px;">${KIKATI.esc(p.name_ar)}</h1>
               <p style="color:var(--kikati-muted);font-size:1.02rem;margin-bottom:16px;">${KIKATI.esc(p.description || p.short_description)}</p>
 
@@ -157,6 +167,34 @@
         document.getElementById('pd-add-btn').onclick = () => {
           const chosen = sizes[Number(sizeSel.value)] || sizes[0];
           KIKATI.addToCart(p, chosen, qty);
+        };
+
+        const shortUrl = `${window.location.origin}/product.html?slug=${encodeURIComponent(p.slug)}`;
+        document.getElementById('pd-copy-btn').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(shortUrl);
+            KIKATI.toast('تم نسخ رابط المنتج المختصر بنجاح!');
+          } catch {
+            KIKATI.toast(shortUrl);
+          }
+        };
+        document.getElementById('pd-share-btn').onclick = async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: `${p.name_ar} | كيكتي`,
+                text: p.short_description,
+                url: shortUrl
+              });
+            } catch { /* user cancelled share */ }
+          } else {
+            try {
+              await navigator.clipboard.writeText(shortUrl);
+              KIKATI.toast('تم نسخ رابط المشاركة!');
+            } catch {
+              KIKATI.toast(shortUrl);
+            }
+          }
         };
 
         const relGrid = document.getElementById('related-grid');

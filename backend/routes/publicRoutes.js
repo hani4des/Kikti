@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { db } = require('../config/db');
+const { queryAll, queryOne, execute } = require('../config/db');
 
 function parseProduct(row) {
   if (!row) return null;
@@ -18,8 +18,8 @@ function parseProduct(row) {
   };
 }
 
-function getSettingsMap() {
-  const rows = db.prepare('SELECT setting_key, setting_value FROM site_settings').all();
+async function getSettingsMap() {
+  const rows = await queryAll('SELECT setting_key, setting_value FROM site_settings');
   const map = {};
   for (const r of rows) {
     map[r.setting_key] = r.setting_value;
@@ -28,14 +28,17 @@ function getSettingsMap() {
 }
 
 // Bootstrap endpoint for storefront pages
-router.get('/bootstrap', (req, res) => {
+router.get('/bootstrap', async (req, res) => {
   try {
-    const settings = getSettingsMap();
-    const navItems = db.prepare('SELECT id, label_ar, url, sort_order FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC').all();
-    const categories = db.prepare('SELECT id, name_ar, name_en, slug, description, image_url FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
-    const banners = db.prepare('SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
-    const tickerItems = db.prepare('SELECT * FROM ticker_items WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
-    const rawSections = db.prepare('SELECT page_key, section_key, title_ar, subtitle_ar, content_json, is_visible FROM sections WHERE is_visible = 1 ORDER BY sort_order ASC').all();
+    const [settings, navItems, categories, banners, tickerItems, rawSections] = await Promise.all([
+      getSettingsMap(),
+      queryAll('SELECT id, label_ar, url, sort_order FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC'),
+      queryAll('SELECT id, name_ar, name_en, slug, description, image_url FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'),
+      queryAll('SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'),
+      queryAll('SELECT * FROM ticker_items WHERE is_active = 1 ORDER BY sort_order ASC, id ASC'),
+      queryAll('SELECT page_key, section_key, title_ar, subtitle_ar, content_json, is_visible FROM sections WHERE is_visible = 1 ORDER BY sort_order ASC')
+    ]);
+
     const sections = {};
     for (const s of rawSections) {
       if (!sections[s.page_key]) sections[s.page_key] = {};
@@ -67,7 +70,7 @@ router.get('/bootstrap', (req, res) => {
 });
 
 // List products with filtering, search, sorting
-router.get('/products', (req, res) => {
+router.get('/products', async (req, res) => {
   try {
     const { category, search, sort, featured, bestseller } = req.query;
     let sql = `
@@ -111,7 +114,7 @@ router.get('/products', (req, res) => {
         sql += ' ORDER BY p.sort_order ASC, p.id DESC';
     }
 
-    const rows = db.prepare(sql).all(...params);
+    const rows = await queryAll(sql, params);
     res.json({ success: true, data: rows.map(parseProduct) });
   } catch (err) {
     console.error('Products list error:', err);
@@ -120,29 +123,31 @@ router.get('/products', (req, res) => {
 });
 
 // Single product by slug or id
-router.get('/products/:identifier', (req, res) => {
+router.get('/products/:identifier', async (req, res) => {
   try {
     const { identifier } = req.params;
     const isId = /^\d+$/.test(identifier);
-    const row = db.prepare(`
-      SELECT p.*, c.name_ar AS category_name, c.slug AS category_slug
-      FROM products p
-      JOIN categories c ON c.id = p.category_id
-      WHERE ${isId ? 'p.id = ?' : 'p.slug = ?'}
-    `).get(isId ? Number(identifier) : identifier);
+    const row = await queryOne(
+      `SELECT p.*, c.name_ar AS category_name, c.slug AS category_slug
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       WHERE ${isId ? 'p.id = ?' : 'p.slug = ?'}`,
+      [isId ? Number(identifier) : identifier]
+    );
 
     if (!row) {
       return res.status(404).json({ success: false, message: 'المنتج غير موجود.' });
     }
 
-    const relatedRows = db.prepare(`
-      SELECT p.*, c.name_ar AS category_name, c.slug AS category_slug
-      FROM products p
-      JOIN categories c ON c.id = p.category_id
-      WHERE p.id != ? AND p.is_available = 1
-      ORDER BY (p.category_id = ?) DESC, p.is_bestseller DESC
-      LIMIT 4
-    `).all(row.id, row.category_id);
+    const relatedRows = await queryAll(
+      `SELECT p.*, c.name_ar AS category_name, c.slug AS category_slug
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       WHERE p.id != ? AND p.is_available = 1
+       ORDER BY (p.category_id = ?) DESC, p.is_bestseller DESC
+       LIMIT 4`,
+      [row.id, row.category_id]
+    );
 
     res.json({
       success: true,
@@ -158,9 +163,9 @@ router.get('/products/:identifier', (req, res) => {
 });
 
 // Active offers
-router.get('/offers', (req, res) => {
+router.get('/offers', async (req, res) => {
   try {
-    const rows = db.prepare('SELECT * FROM offers WHERE is_active = 1 ORDER BY is_featured DESC, id DESC').all();
+    const rows = await queryAll('SELECT * FROM offers WHERE is_active = 1 ORDER BY is_featured DESC, id DESC');
     res.json({ success: true, data: rows });
   } catch (err) {
     res.status(500).json({ success: false, message: 'تعذر تحميل العروض.' });
@@ -168,16 +173,16 @@ router.get('/offers', (req, res) => {
 });
 
 // Testimonials
-router.get('/testimonials', (req, res) => {
+router.get('/testimonials', async (req, res) => {
   try {
-    const rows = db.prepare('SELECT id, customer_name, rating, comment_ar, product_name, created_at FROM testimonials WHERE is_active = 1 ORDER BY id DESC').all();
+    const rows = await queryAll('SELECT id, customer_name, rating, comment_ar, product_name, created_at FROM testimonials WHERE is_active = 1 ORDER BY id DESC');
     res.json({ success: true, data: rows });
   } catch (err) {
     res.status(500).json({ success: false, message: 'تعذر تحميل آراء العملاء.' });
   }
 });
 
-router.post('/testimonials', (req, res) => {
+router.post('/testimonials', async (req, res) => {
   try {
     const name = String(req.body.customer_name || '').trim();
     const email = String(req.body.customer_email || '').trim().toLowerCase();
@@ -195,10 +200,10 @@ router.post('/testimonials', (req, res) => {
       return res.status(400).json({ success: false, message: 'يرجى كتابة رأيك (من 5 إلى 500 حرف).' });
     }
 
-    const r = db.prepare(`
-      INSERT INTO testimonials (customer_name, customer_email, rating, comment_ar, product_name, is_active)
-      VALUES (?, ?, ?, ?, ?, 1)
-    `).run(name, email, rating, comment, productName);
+    const r = await execute(
+      'INSERT INTO testimonials (customer_name, customer_email, rating, comment_ar, product_name, is_active) VALUES (?, ?, ?, ?, ?, 1)',
+      [name, email, rating, comment, productName]
+    );
 
     res.status(201).json({
       success: true,
@@ -216,9 +221,9 @@ router.post('/testimonials', (req, res) => {
 });
 
 // FAQs
-router.get('/faqs', (req, res) => {
+router.get('/faqs', async (req, res) => {
   try {
-    const rows = db.prepare('SELECT * FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
+    const rows = await queryAll('SELECT * FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC, id ASC');
     res.json({ success: true, data: rows });
   } catch (err) {
     res.status(500).json({ success: false, message: 'تعذر تحميل الأسئلة الشائعة.' });
@@ -226,7 +231,7 @@ router.get('/faqs', (req, res) => {
 });
 
 // Validate coupon
-router.post('/coupons/validate', (req, res) => {
+router.post('/coupons/validate', async (req, res) => {
   try {
     const code = String(req.body.code || '').trim().toUpperCase();
     const subtotal = Number(req.body.subtotal || 0);
@@ -234,7 +239,7 @@ router.post('/coupons/validate', (req, res) => {
       return res.status(400).json({ success: false, message: 'يرجى إدخال كود الخصم.' });
     }
 
-    const coupon = db.prepare('SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1').get(code);
+    const coupon = await queryOne('SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1', [code]);
     if (!coupon) {
       return res.status(404).json({ success: false, message: 'كود الخصم غير صحيح أو غير مفعل.' });
     }
@@ -273,19 +278,12 @@ router.post('/coupons/validate', (req, res) => {
 });
 
 // Create order
-router.post('/orders', (req, res) => {
+router.post('/orders', async (req, res) => {
   try {
     const {
-      customer_name,
-      customer_phone,
-      customer_email,
-      delivery_city,
-      delivery_address,
-      delivery_type,
-      delivery_notes,
-      payment_method,
-      coupon_code,
-      items
+      customer_name, customer_phone, customer_email, delivery_city,
+      delivery_address, delivery_type, delivery_notes, payment_method,
+      coupon_code, items
     } = req.body;
 
     if (!customer_name || String(customer_name).trim().length < 2) {
@@ -312,13 +310,12 @@ router.post('/orders', (req, res) => {
       });
     }
 
-    // Recalculate prices from database
     let subtotal = 0;
     const verifiedItems = [];
 
     for (const item of items) {
       const qty = Math.max(1, Math.min(50, parseInt(item.quantity, 10) || 1));
-      const prod = db.prepare('SELECT * FROM products WHERE id = ? AND is_available = 1').get(Number(item.product_id));
+      const prod = await queryOne('SELECT * FROM products WHERE id = ? AND is_available = 1', [Number(item.product_id)]);
       if (!prod) {
         return res.status(400).json({ success: false, message: 'أحد المنتجات في السلة غير متوفر حالياً.' });
       }
@@ -333,7 +330,7 @@ router.post('/orders', (req, res) => {
             sizeLabel = matched.label;
           }
         }
-      } catch { /* fallback to base price */ }
+      } catch { /* fallback */ }
 
       const lineTotal = unitPrice * qty;
       subtotal += lineTotal;
@@ -348,12 +345,11 @@ router.post('/orders', (req, res) => {
       });
     }
 
-    // Apply coupon if provided
     let discountAmount = 0;
     let appliedCoupon = null;
     if (coupon_code && String(coupon_code).trim()) {
       const code = String(coupon_code).trim().toUpperCase();
-      const coupon = db.prepare('SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1').get(code);
+      const coupon = await queryOne('SELECT * FROM coupons WHERE UPPER(code) = ? AND is_active = 1', [code]);
       if (coupon && (!coupon.expires_at || new Date(coupon.expires_at) >= new Date()) && coupon.used_count < coupon.max_uses && subtotal >= coupon.min_order_amount) {
         if (coupon.discount_type === 'percentage') {
           discountAmount = Math.round((subtotal * coupon.discount_value) / 100 * 100) / 100;
@@ -361,11 +357,11 @@ router.post('/orders', (req, res) => {
           discountAmount = Math.min(subtotal, coupon.discount_value);
         }
         appliedCoupon = coupon.code;
-        db.prepare('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?').run(coupon.id);
+        await execute('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?', [coupon.id]);
       }
     }
 
-    const settings = getSettingsMap();
+    const settings = await getSettingsMap();
     const baseDeliveryFee = Number(settings.delivery_fee || 15);
     const freeThreshold = Number(settings.free_delivery_threshold || 120);
     const deliveryFee = delType === 'pickup' ? 0 : (subtotal - discountAmount >= freeThreshold ? 0 : baseDeliveryFee);
@@ -373,29 +369,19 @@ router.post('/orders', (req, res) => {
 
     const orderNumber = `KIK-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    db.prepare(`
-      INSERT INTO orders (
+    await execute(
+      `INSERT INTO orders (
         order_number, customer_name, customer_phone, customer_email,
         delivery_city, delivery_address, delivery_type, delivery_notes,
         payment_method, payment_status, subtotal, discount_amount, coupon_code,
         delivery_fee, total_amount, status, items_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 'pending', ?)
-    `).run(
-      orderNumber,
-      String(customer_name).trim(),
-      cleanPhone,
-      String(customer_email || '').trim(),
-      String(delivery_city || 'الرياض').trim(),
-      delType === 'pickup' ? 'استلام من الفرع' : String(delivery_address).trim(),
-      delType,
-      String(delivery_notes || '').trim(),
-      payMethod,
-      subtotal,
-      discountAmount,
-      appliedCoupon,
-      deliveryFee,
-      totalAmount,
-      JSON.stringify(verifiedItems)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 'pending', ?)`,
+      [
+        orderNumber, String(customer_name).trim(), cleanPhone, String(customer_email || '').trim(),
+        String(delivery_city || 'الرياض').trim(), delType === 'pickup' ? 'استلام من الفرع' : String(delivery_address).trim(),
+        delType, String(delivery_notes || '').trim(), payMethod,
+        subtotal, discountAmount, appliedCoupon, deliveryFee, totalAmount, JSON.stringify(verifiedItems)
+      ]
     );
 
     const whatsappNumber = settings.whatsapp || '966566449774';
@@ -415,8 +401,6 @@ router.post('/orders', (req, res) => {
       `*الإجمالي النهائي: ${totalAmount} ر.س*`
     ].filter(Boolean).join('\n');
 
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
-
     res.status(201).json({
       success: true,
       data: {
@@ -427,7 +411,7 @@ router.post('/orders', (req, res) => {
         delivery_fee: deliveryFee,
         total_amount: totalAmount,
         items: verifiedItems,
-        whatsapp_url: whatsappUrl
+        whatsapp_url: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`
       }
     });
   } catch (err) {
@@ -437,14 +421,15 @@ router.post('/orders', (req, res) => {
 });
 
 // Track order status
-router.get('/orders/track/:orderNumber', (req, res) => {
+router.get('/orders/track/:orderNumber', async (req, res) => {
   try {
     const orderNumber = String(req.params.orderNumber || '').trim().toUpperCase();
-    const order = db.prepare(`
-      SELECT order_number, customer_name, delivery_type, delivery_city,
-             subtotal, discount_amount, delivery_fee, total_amount, status, items_json, created_at
-      FROM orders WHERE UPPER(order_number) = ?
-    `).get(orderNumber);
+    const order = await queryOne(
+      `SELECT order_number, customer_name, delivery_type, delivery_city,
+              subtotal, discount_amount, delivery_fee, total_amount, status, items_json, created_at
+       FROM orders WHERE UPPER(order_number) = ?`,
+      [orderNumber]
+    );
 
     if (!order) {
       return res.status(404).json({ success: false, message: 'لم يتم العثور على طلب بهذا الرقم.' });
@@ -458,13 +443,13 @@ router.get('/orders/track/:orderNumber', (req, res) => {
 });
 
 // Newsletter subscription
-router.post('/newsletter', (req, res) => {
+router.post('/newsletter', async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ success: false, message: 'يرجى إدخال بريد إلكتروني صحيح.' });
     }
-    db.prepare('INSERT OR IGNORE INTO newsletter_subscribers (email) VALUES (?)').run(email);
+    await execute('INSERT OR IGNORE INTO newsletter_subscribers (email) VALUES (?)', [email]);
     res.json({ success: true, message: 'شكراً لاشتراكك في نشرة كيكتي! ستصلك أحدث العروض والنكهات.' });
   } catch (err) {
     res.status(500).json({ success: false, message: 'تعذر الاشتراك حالياً.' });
@@ -472,21 +457,15 @@ router.post('/newsletter', (req, res) => {
 });
 
 // Contact form submission
-router.post('/contact', (req, res) => {
+router.post('/contact', async (req, res) => {
   try {
     const { name, phone, email, subject, message } = req.body;
     if (!name || !phone || !message) {
       return res.status(400).json({ success: false, message: 'يرجى تعبئة الاسم ورقم الجوال والرسالة.' });
     }
-    db.prepare(`
-      INSERT INTO contact_messages (name, phone, email, subject, message)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(
-      String(name).trim(),
-      String(phone).trim(),
-      String(email || '').trim(),
-      String(subject || 'استفسار عام').trim(),
-      String(message).trim()
+    await execute(
+      'INSERT INTO contact_messages (name, phone, email, subject, message) VALUES (?, ?, ?, ?, ?)',
+      [String(name).trim(), String(phone).trim(), String(email || '').trim(), String(subject || 'استفسار عام').trim(), String(message).trim()]
     );
     res.status(201).json({ success: true, message: 'تم استلام رسالتك بنجاح! سيتواصل معك فريق كيكتي قريباً.' });
   } catch (err) {

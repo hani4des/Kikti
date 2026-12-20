@@ -486,6 +486,39 @@ router.put('/nav/:id', (req, res) => {
 });
 
 // ==================== MESSAGES, TESTIMONIALS, FAQS ====================
+router.get('/testimonials', (req, res) => {
+  res.json({ success: true, data: db.prepare('SELECT * FROM testimonials ORDER BY id DESC').all() });
+});
+
+router.post('/testimonials', (req, res) => {
+  const { customer_name, rating, comment_ar, product_name, is_active } = req.body;
+  if (!customer_name || !comment_ar) {
+    return res.status(400).json({ success: false, message: 'يرجى إدخال اسم العميل والتعليق.' });
+  }
+  const r = db.prepare(`
+    INSERT INTO testimonials (customer_name, rating, comment_ar, product_name, is_active)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(customer_name.trim(), Number(rating || 5), comment_ar.trim(), (product_name || '').trim(), is_active !== false ? 1 : 0);
+  logActivity(req.admin, 'إضافة تجربة عميل', 'testimonial', r.lastInsertRowid, customer_name);
+  res.status(201).json({ success: true, data: { id: r.lastInsertRowid } });
+});
+
+router.put('/testimonials/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const { customer_name, rating, comment_ar, product_name, is_active } = req.body;
+  db.prepare(`
+    UPDATE testimonials SET customer_name=?, rating=?, comment_ar=?, product_name=?, is_active=? WHERE id=?
+  `).run(customer_name, Number(rating || 5), comment_ar, product_name || '', is_active ? 1 : 0, id);
+  logActivity(req.admin, 'تعديل تجربة عميل', 'testimonial', id, customer_name);
+  res.json({ success: true, message: 'تم تحديث تجربة العميل.' });
+});
+
+router.delete('/testimonials/:id', (req, res) => {
+  db.prepare('DELETE FROM testimonials WHERE id = ?').run(Number(req.params.id));
+  logActivity(req.admin, 'حذف تجربة عميل', 'testimonial', req.params.id);
+  res.json({ success: true, message: 'تم حذف تجربة العميل.' });
+});
+
 router.get('/messages', (req, res) => {
   res.json({ success: true, data: db.prepare('SELECT * FROM contact_messages ORDER BY id DESC').all() });
 });

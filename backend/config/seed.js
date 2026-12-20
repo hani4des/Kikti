@@ -421,6 +421,14 @@ function seedIfEmpty() {
       { url: '/assets/images/millet-dates-royal.png', alt: 'كيكة الدخن الملكية', link: '/products.html' }
     ]
   }), 2);
+
+  const tickerCount = db.prepare('SELECT COUNT(*) as cnt FROM ticker_items').get().cnt;
+  if (tickerCount === 0) {
+    const insertTicker = db.prepare('INSERT INTO ticker_items (text_ar, link_url, badge_text, sort_order, is_active) VALUES (?, ?, ?, ?, 1)');
+    insertTicker.run('عرض الويكند: اطلب 3 كيكات دخن بـ 105 ريال فقط ووفّر 15 ريال!', '/offers.html', 'عرض خاص', 1);
+    insertTicker.run('توصيل مجاني لجميع الطلبات فوق 120 ريال — استخدم كود WELCOME15 لخصم 15%', '/products.html', 'توصيل مجاني', 2);
+    insertTicker.run('مخبوزة طازجة يومياً من أجود حبوب الدخن الطبيعي 100% — اطلب الآن عبر الواتساب', '/contact.html', 'طازج يومياً', 3);
+  }
 }
 
 seedIfEmpty();

@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/admin/css/admin.css" />
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body class="admin-body">
@@ -117,12 +117,15 @@
         const o = orders.find(x => x.id === id);
         if (!o) return;
         const stLabel = (statuses.find(s => s[0] === o.status) || [])[1] || o.status;
-        const qrPayload = `متجر كيكتي KIKATI\nرقم الطلب: ${o.order_number}\nالعميل: ${o.customer_name}\nالجوال: ${o.customer_phone}\nالإجمالي: ${o.total_amount} ر.س\nالحالة: ${stLabel}\nالتتبع: ${window.location.origin}/contact.html#track`;
+        const qrPayload = `${window.location.origin}/contact.html#track\nOrder: ${o.order_number}\nTotal: ${o.total_amount} SAR`;
         let qrImgHtml = '';
-        if (window.QRCode && window.QRCode.toDataURL) {
+        if (typeof window.qrcode === 'function') {
           try {
-            const dataUrl = await window.QRCode.toDataURL(qrPayload, { width: 112, margin: 1 });
-            qrImgHtml = `<img src="${dataUrl}" alt="QR Code الفاتورة" style="width:112px;height:112px;border:1px solid var(--kikati-border);border-radius:10px;padding:4px;background:#fff;">`;
+            const qr = window.qrcode(0, 'M');
+            qr.addData(qrPayload);
+            qr.make();
+            const svgTag = qr.createSvgTag({ cellSize: 3, margin: 2 });
+            qrImgHtml = `<div style="width:112px;height:112px;border:1px solid var(--kikati-border);border-radius:10px;padding:4px;background:#fff;display:inline-flex;align-items:center;justify-content:center;">${svgTag}</div>`;
           } catch {}
         }
         document.getElementById('order-invoice-body').innerHTML = `

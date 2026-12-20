@@ -17,6 +17,31 @@
     <div class="admin-main">
       <div id="admin-topbar-mount"></div>
       <main class="admin-content">
+        <!-- News & Offers Ticker Management -->
+        <div class="card-box" style="margin-bottom:28px;">
+          <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">الشريط المتحرك للأخبار والعروض (فوق السلايدر)</h2>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:20px;align-items:start;">
+            <form id="ticker-form" style="border:1px solid var(--kikati-border);padding:16px;border-radius:14px;background:var(--kikati-cream);">
+              <input type="hidden" id="tk-id" />
+              <div class="form-group"><label class="form-label">نص الخبر أو الإعلان *</label><input type="text" id="tk-text" class="form-control" placeholder="مثال: عرض الويكند: 3 كيكات بـ 105 ريال!" required /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group"><label class="form-label">الشارة</label><input type="text" id="tk-badge" class="form-control" placeholder="عرض خاص" /></div>
+                <div class="form-group"><label class="form-label">الترتيب</label><input type="number" id="tk-order" class="form-control" value="1" /></div>
+              </div>
+              <div class="form-group"><label class="form-label">رابط عند الضغط</label><input type="text" id="tk-link" class="form-control" value="/offers.html" /></div>
+              <div class="form-group"><label><input type="checkbox" id="tk-active" checked /> ظاهر في الشريط</label></div>
+              <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">حفظ الإعلان</button>
+            </form>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>الشارة</th><th>النص</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                <tbody id="ticker-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">سلايدر البنرات الرئيسي</h2>
         <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:24px;align-items:start;">
           <form id="banner-form" class="card-box">
             <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">إضافة / تعديل شريحة سلايدر</h2>
@@ -55,8 +80,24 @@
     (async function () {
       await ADMIN.init('البنرات والسلايدر');
       let banners = [];
+      let tickers = [];
       async function load() {
-        banners = await ADMIN.get('/api/admin/banners');
+        [banners, tickers] = await Promise.all([
+          ADMIN.get('/api/admin/banners'),
+          ADMIN.get('/api/admin/ticker')
+        ]);
+        document.getElementById('ticker-tbody').innerHTML = tickers.map(t => `
+          <tr>
+            <td><span class="status-pill status-preparing">${ADMIN.esc(t.badge_text || 'إعلان')}</span></td>
+            <td>${ADMIN.esc(t.text_ar)}</td>
+            <td><span class="status-pill ${t.is_active ? 'status-delivered' : 'status-cancelled'}">${t.is_active ? 'ظاهر' : 'مخفي'}</span></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="window.editTicker(${t.id})">تعديل</button>
+              <button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;" onclick="window.delTicker(${t.id})">حذف</button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد إعلانات</td></tr>';
+
         document.getElementById('banners-tbody').innerHTML = banners.map(b => `
           <tr>
             <td><img src="${ADMIN.esc(b.image_url)}" style="width:68px;height:44px;object-fit:cover;border-radius:8px;"></td>
@@ -112,6 +153,35 @@
         document.getElementById('b-id').value = '';
         load();
       });
+      window.editTicker = (id) => {
+        const t = tickers.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('tk-id').value = t.id;
+        document.getElementById('tk-text').value = t.text_ar;
+        document.getElementById('tk-badge').value = t.badge_text || '';
+        document.getElementById('tk-link').value = t.link_url || '/offers.html';
+        document.getElementById('tk-order').value = t.sort_order || 0;
+        document.getElementById('tk-active').checked = Boolean(t.is_active);
+      };
+      window.delTicker = async (id) => { if (confirm('حذف الإعلان؟')) { await ADMIN.del(`/api/admin/ticker/${id}`); load(); } };
+      document.getElementById('ticker-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('tk-id').value;
+        const body = {
+          text_ar: document.getElementById('tk-text').value,
+          badge_text: document.getElementById('tk-badge').value,
+          link_url: document.getElementById('tk-link').value,
+          sort_order: Number(document.getElementById('tk-order').value),
+          is_active: document.getElementById('tk-active').checked
+        };
+        if (id) await ADMIN.put(`/api/admin/ticker/${id}`, body);
+        else await ADMIN.post('/api/admin/ticker', body);
+        ADMIN.toast('تم حفظ الإعلان');
+        e.target.reset();
+        document.getElementById('tk-id').value = '';
+        load();
+      });
+
       await load();
     })();
   </script>

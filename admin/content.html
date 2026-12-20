@@ -101,7 +101,11 @@
 
         document.getElementById('test-tbody').innerHTML = tests.map(t => `
           <tr>
-            <td><strong>${ADMIN.esc(t.customer_name)}</strong><br><small style="color:var(--kikati-pink);">${ADMIN.esc(t.product_name || '')}</small></td>
+            <td>
+              <strong>${ADMIN.esc(t.customer_name)}</strong>
+              ${t.customer_email ? `<br><small style="color:var(--kikati-muted);">${ADMIN.esc(t.customer_email)}</small>` : ''}
+              <br><small style="color:var(--kikati-pink);">${ADMIN.esc(t.product_name || '')}</small>
+            </td>
             <td>${'★'.repeat(t.rating || 5)}</td>
             <td style="max-width:240px;">${ADMIN.esc(t.comment_ar)}</td>
             <td><span class="status-pill ${t.is_active ? 'status-delivered' : 'status-cancelled'}">${t.is_active ? 'ظاهر' : 'مخفي'}</span></td>

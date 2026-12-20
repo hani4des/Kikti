@@ -89,6 +89,50 @@
           <p class="section-subtitle">آراء حقيقية لعملاء جربوا كيكة الدخن من كيكتي</p>
         </div>
         <div class="testimonials-grid" id="home-testimonials"></div>
+
+        <div style="text-align:center;margin-top:28px;">
+          <button type="button" id="toggle-review-btn" class="btn btn-outline">
+            <i data-lucide="message-square-plus" style="width:18px;height:18px;"></i>
+            <span>أضف رأيك وتجربتك معنا</span>
+          </button>
+        </div>
+
+        <div id="review-form-card" class="card-box" style="display:none;max-width:680px;margin:24px auto 0;">
+          <h3 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">شاركنا رأيك في كيكتي 🍰</h3>
+          <form id="public-review-form">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="rev-name">الاسم *</label>
+                <input type="text" id="rev-name" class="form-control" placeholder="اكتب اسمك" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rev-email">البريد الإلكتروني *</label>
+                <input type="email" id="rev-email" class="form-control" placeholder="example@email.com" required />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="rev-product">المنتج (اختياري)</label>
+                <input type="text" id="rev-product" class="form-control" placeholder="مثال: كيكة الدخن بالتمر" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rev-rating">التقييم *</label>
+                <select id="rev-rating" class="form-control">
+                  <option value="5">★★★★★ (ممتاز)</option>
+                  <option value="4">★★★★☆ (جيد جداً)</option>
+                  <option value="3">★★★☆☆ (جيد)</option>
+                  <option value="2">★★☆☆☆ (مقبول)</option>
+                  <option value="1">★☆☆☆☆ (ضعيف)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rev-comment">رأيك وتجربتك *</label>
+              <textarea id="rev-comment" rows="3" class="form-control" placeholder="اكتب رأيك في الطعم والتغليف والخدمة..." required></textarea>
+            </div>
+            <button type="submit" id="rev-submit-btn" class="btn btn-primary" style="width:100%;">إرسال الرأي</button>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -271,17 +315,50 @@
       }
 
       // 6. Testimonials
-      try {
-        const tests = await KIKATI.apiGet('/api/public/testimonials');
-        document.getElementById('home-testimonials').innerHTML = tests.map(t => `
-          <div class="testimonial-card reveal">
-            <div class="stars">${'★'.repeat(t.rating || 5)}</div>
-            <p class="testimonial-text">"${KIKATI.esc(t.comment_ar)}"</p>
-            <div class="testimonial-author">${KIKATI.esc(t.customer_name)}</div>
-            <div class="testimonial-prod">${KIKATI.esc(t.product_name || '')}</div>
-          </div>
-        `).join('');
-      } catch (e) { console.error(e); }
+      async function loadTestimonials() {
+        try {
+          const tests = await KIKATI.apiGet('/api/public/testimonials');
+          document.getElementById('home-testimonials').innerHTML = tests.map(t => `
+            <div class="testimonial-card reveal visible">
+              <div class="stars">${'★'.repeat(t.rating || 5)}</div>
+              <p class="testimonial-text">"${KIKATI.esc(t.comment_ar)}"</p>
+              <div class="testimonial-author">${KIKATI.esc(t.customer_name)}</div>
+              <div class="testimonial-prod">${KIKATI.esc(t.product_name || '')}</div>
+            </div>
+          `).join('');
+        } catch (e) { console.error(e); }
+      }
+      await loadTestimonials();
+
+      document.getElementById('toggle-review-btn').addEventListener('click', () => {
+        const card = document.getElementById('review-form-card');
+        card.style.display = card.style.display === 'none' ? 'block' : 'none';
+      });
+
+      document.getElementById('public-review-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('rev-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'جاري الإرسال...';
+        try {
+          await KIKATI.apiPost('/api/public/testimonials', {
+            customer_name: document.getElementById('rev-name').value.trim(),
+            customer_email: document.getElementById('rev-email').value.trim(),
+            product_name: document.getElementById('rev-product').value.trim(),
+            rating: Number(document.getElementById('rev-rating').value),
+            comment_ar: document.getElementById('rev-comment').value.trim()
+          });
+          KIKATI.toast('شكراً لمشاركة رأيك معنا! تم نشر تقييمك بنجاح.');
+          e.target.reset();
+          document.getElementById('review-form-card').style.display = 'none';
+          await loadTestimonials();
+        } catch (err) {
+          KIKATI.toast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'إرسال الرأي';
+        }
+      });
 
       // 7. Newsletter
       document.getElementById('newsletter-form').addEventListener('submit', async (e) => {

@@ -14,6 +14,7 @@ const KIKATI = {
   navItems: [],
   categories: [],
   banners: [],
+  tickerItems: [],
   sections: {},
   cart: JSON.parse(localStorage.getItem('kikati_cart_v1') || '[]'),
   coupon: JSON.parse(localStorage.getItem('kikati_coupon_v1') || 'null'),
@@ -500,6 +501,7 @@ const KIKATI = {
       this.navItems = boot.navItems || [];
       this.categories = boot.categories || [];
       this.banners = boot.banners || [];
+      this.tickerItems = boot.tickerItems || [];
       this.sections = boot.sections || {};
       this.paymentGatewayEnabled = boot.paymentGatewayEnabled;
     } catch (e) {

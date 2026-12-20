@@ -34,6 +34,7 @@ router.get('/bootstrap', (req, res) => {
     const navItems = db.prepare('SELECT id, label_ar, url, sort_order FROM nav_items WHERE is_visible = 1 ORDER BY sort_order ASC, id ASC').all();
     const categories = db.prepare('SELECT id, name_ar, name_en, slug, description, image_url FROM categories WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
     const banners = db.prepare('SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
+    const tickerItems = db.prepare('SELECT * FROM ticker_items WHERE is_active = 1 ORDER BY sort_order ASC, id ASC').all();
     const rawSections = db.prepare('SELECT page_key, section_key, title_ar, subtitle_ar, content_json, is_visible FROM sections WHERE is_visible = 1 ORDER BY sort_order ASC').all();
     const sections = {};
     for (const s of rawSections) {
@@ -54,6 +55,7 @@ router.get('/bootstrap', (req, res) => {
         navItems,
         categories,
         banners,
+        tickerItems,
         sections,
         paymentGatewayEnabled: process.env.PAYMENT_GATEWAY_ENABLED === 'true'
       }

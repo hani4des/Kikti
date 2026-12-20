@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المحتوى والرسائل | لوحة تحكم كيكتي</title>
+  <title>المحتوى وتجارب العملاء | لوحة تحكم كيكتي</title>
   <link rel="icon" href="/assets/images/logo.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,16 +17,53 @@
     <div class="admin-main">
       <div id="admin-topbar-mount"></div>
       <main class="admin-content">
+
+        <!-- Testimonials Management -->
         <div class="card-box" style="margin-bottom:26px;">
-          <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">أقسام الموقع (الرئيسية ومن نحن)</h2>
+          <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">إدارة تجارب وآراء العملاء</h2>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:20px;align-items:start;">
+            <form id="test-form" style="border:1px solid var(--kikati-border);padding:16px;border-radius:14px;background:var(--kikati-cream);">
+              <input type="hidden" id="t-id" />
+              <div class="form-group"><label class="form-label">اسم العميل *</label><input type="text" id="t-name" class="form-control" required /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group"><label class="form-label">المنتج</label><input type="text" id="t-prod" class="form-control" placeholder="كيكة الدخن بالتمر" /></div>
+                <div class="form-group">
+                  <label class="form-label">التقييم</label>
+                  <select id="t-rating" class="form-control">
+                    <option value="5">5 نجوم</option>
+                    <option value="4">4 نجوم</option>
+                    <option value="3">3 نجوم</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">رأي العميل *</label><textarea id="t-comment" rows="2" class="form-control" required></textarea></div>
+              <div class="form-group"><label><input type="checkbox" id="t-active" checked /> ظاهر في الموقع</label></div>
+              <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">حفظ التجربة</button>
+            </form>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>العميل</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th>إجراء</th></tr></thead>
+                <tbody id="test-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Website Sections (Why KIKATI, Gallery, About, Services) -->
+        <div class="card-box" style="margin-bottom:26px;">
+          <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:6px;">أقسام الموقع (ماذا نقدم، لقطات المطبخ، لماذا كيكتي، من نحن)</h2>
+          <p style="font-size:0.86rem;color:var(--kikati-muted);margin-bottom:16px;">يمكنك تعديل العناوين والمحتوى والصور أو إخفاء أي قسم وإظهاره مباشرة.</p>
           <div id="sections-list" style="display:grid;gap:16px;"></div>
         </div>
 
+        <!-- Navigation Items -->
         <div class="card-box" style="margin-bottom:26px;">
           <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">روابط القائمة العلوية</h2>
           <div id="nav-list" style="display:grid;gap:10px;"></div>
         </div>
 
+        <!-- Contact Messages -->
         <div class="admin-table-wrap">
           <div style="padding:16px 20px;border-bottom:1px solid var(--kikati-border);">
             <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);">رسائل العملاء من نموذج التواصل</h2>
@@ -42,40 +79,76 @@
   <script src="/admin/js/admin.js"></script>
   <script>
     (async function () {
-      await ADMIN.init('إدارة المحتوى والرسائل');
+      await ADMIN.init('إدارة المحتوى وتجارب العملاء');
+
+      const sectionLabels = {
+        'home/why_kikati': 'الرئيسية — قسم لماذا تختار كيكتي',
+        'home/gallery': 'الرئيسية — قسم لقطات شهية من مطبخ كيكتي',
+        'about/story': 'صفحة من نحن — القصة والرؤية والرسالة',
+        'services/offerings': 'صفحة ماذا نقدم — الخدمات والمميزات'
+      };
+
+      let testimonials = [];
 
       async function loadAll() {
-        const [secs, navs, msgs] = await Promise.all([
+        const [secs, navs, msgs, tests] = await Promise.all([
           ADMIN.get('/api/admin/sections'),
           ADMIN.get('/api/admin/nav'),
-          ADMIN.get('/api/admin/messages')
+          ADMIN.get('/api/admin/messages'),
+          ADMIN.get('/api/admin/testimonials')
         ]);
+        testimonials = tests;
 
-        document.getElementById('sections-list').innerHTML = secs.map(s => `
-          <form class="js-sec-form" data-id="${s.id}" style="border:1px solid var(--kikati-border);padding:16px;border-radius:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <strong>${ADMIN.esc(s.page_key)} / ${ADMIN.esc(s.section_key)}</strong>
-              <label><input type="checkbox" class="js-sec-vis" ${s.is_visible ? 'checked' : ''} /> إظهار القسم</label>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-              <input type="text" class="form-control js-sec-title" value="${ADMIN.esc(s.title_ar)}" placeholder="العنوان" />
-              <input type="text" class="form-control js-sec-sub" value="${ADMIN.esc(s.subtitle_ar || '')}" placeholder="العنوان الفرعي" />
-            </div>
-            <textarea rows="3" class="form-control js-sec-json" style="font-family:monospace;font-size:0.84rem;margin-bottom:10px;">${ADMIN.esc(s.content_json)}</textarea>
-            <button type="submit" class="btn btn-primary btn-sm">حفظ القسم</button>
-          </form>
-        `).join('');
+        document.getElementById('test-tbody').innerHTML = tests.map(t => `
+          <tr>
+            <td><strong>${ADMIN.esc(t.customer_name)}</strong><br><small style="color:var(--kikati-pink);">${ADMIN.esc(t.product_name || '')}</small></td>
+            <td>${'★'.repeat(t.rating || 5)}</td>
+            <td style="max-width:240px;">${ADMIN.esc(t.comment_ar)}</td>
+            <td><span class="status-pill ${t.is_active ? 'status-delivered' : 'status-cancelled'}">${t.is_active ? 'ظاهر' : 'مخفي'}</span></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="window.editTest(${t.id})">تعديل</button>
+              <button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;" onclick="window.delTest(${t.id})">حذف</button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد تجارب</td></tr>';
+
+        document.getElementById('sections-list').innerHTML = secs.map(s => {
+          const key = `${s.page_key}/${s.section_key}`;
+          const niceLabel = sectionLabels[key] || key;
+          let prettyJson = s.content_json;
+          try { prettyJson = JSON.stringify(JSON.parse(s.content_json), null, 2); } catch {}
+          return `
+            <form class="js-sec-form" data-id="${s.id}" style="border:1px solid var(--kikati-border);padding:16px;border-radius:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                <strong style="color:var(--kikati-pink);">${ADMIN.esc(niceLabel)}</strong>
+                <label><input type="checkbox" class="js-sec-vis" ${s.is_visible ? 'checked' : ''} /> إظهار القسم في الموقع</label>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                <input type="text" class="form-control js-sec-title" value="${ADMIN.esc(s.title_ar)}" placeholder="العنوان" />
+                <input type="text" class="form-control js-sec-sub" value="${ADMIN.esc(s.subtitle_ar || '')}" placeholder="العنوان الفرعي" />
+              </div>
+              <textarea rows="5" class="form-control js-sec-json" dir="ltr" style="font-family:monospace;font-size:0.84rem;margin-bottom:10px;">${ADMIN.esc(prettyJson)}</textarea>
+              <button type="submit" class="btn btn-primary btn-sm">حفظ القسم</button>
+            </form>
+          `;
+        }).join('');
 
         document.querySelectorAll('.js-sec-form').forEach(f => {
           f.addEventListener('submit', async (e) => {
             e.preventDefault();
-            await ADMIN.put(`/api/admin/sections/${f.dataset.id}`, {
-              title_ar: f.querySelector('.js-sec-title').value,
-              subtitle_ar: f.querySelector('.js-sec-sub').value,
-              content_json: f.querySelector('.js-sec-json').value,
-              is_visible: f.querySelector('.js-sec-vis').checked
-            });
-            ADMIN.toast('تم تحديث القسم');
+            try {
+              const rawJson = f.querySelector('.js-sec-json').value;
+              JSON.parse(rawJson); // validate JSON before saving
+              await ADMIN.put(`/api/admin/sections/${f.dataset.id}`, {
+                title_ar: f.querySelector('.js-sec-title').value,
+                subtitle_ar: f.querySelector('.js-sec-sub').value,
+                content_json: rawJson,
+                is_visible: f.querySelector('.js-sec-vis').checked
+              });
+              ADMIN.toast('تم تحديث القسم بنجاح');
+            } catch (err) {
+              ADMIN.toast('تأكد من صحة تنسيق JSON في محتوى القسم');
+            }
           });
         });
 
@@ -112,6 +185,42 @@
           </tr>
         `).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد رسائل</td></tr>';
       }
+
+      window.editTest = (id) => {
+        const t = testimonials.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('t-id').value = t.id;
+        document.getElementById('t-name').value = t.customer_name;
+        document.getElementById('t-prod').value = t.product_name || '';
+        document.getElementById('t-rating').value = t.rating || 5;
+        document.getElementById('t-comment').value = t.comment_ar;
+        document.getElementById('t-active').checked = Boolean(t.is_active);
+      };
+
+      window.delTest = async (id) => {
+        if (!confirm('حذف تجربة العميل؟')) return;
+        await ADMIN.del(`/api/admin/testimonials/${id}`);
+        ADMIN.toast('تم حذف التجربة');
+        loadAll();
+      };
+
+      document.getElementById('test-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('t-id').value;
+        const body = {
+          customer_name: document.getElementById('t-name').value,
+          product_name: document.getElementById('t-prod').value,
+          rating: Number(document.getElementById('t-rating').value),
+          comment_ar: document.getElementById('t-comment').value,
+          is_active: document.getElementById('t-active').checked
+        };
+        if (id) await ADMIN.put(`/api/admin/testimonials/${id}`, body);
+        else await ADMIN.post('/api/admin/testimonials', body);
+        ADMIN.toast('تم حفظ تجربة العميل');
+        e.target.reset();
+        document.getElementById('t-id').value = '';
+        loadAll();
+      });
 
       window.delMsg = async (id) => { await ADMIN.del(`/api/admin/messages/${id}`); loadAll(); };
       await loadAll();

@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS nav_items (
 CREATE TABLE IF NOT EXISTS testimonials (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_name TEXT NOT NULL,
+  customer_email TEXT,
   rating INTEGER NOT NULL DEFAULT 5,
   comment_ar TEXT NOT NULL,
   product_name TEXT,

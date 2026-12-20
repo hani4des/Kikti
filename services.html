@@ -18,45 +18,14 @@
   <section class="page-banner">
     <div class="container">
       <span class="section-tag">خدماتنا ومميزاتنا</span>
-      <h1>ماذا نقدم في كيكتي؟</h1>
-      <p style="color:var(--kikati-muted);max-width:620px;margin:0 auto;">تجربة متكاملة من الخبز الطازج حتى التغليف الفاخر والتوصيل السريع لجميع مناسباتكم.</p>
+      <h1 id="services-title">ماذا نقدم في كيكتي؟</h1>
+      <p id="services-subtitle" style="color:var(--kikati-muted);max-width:620px;margin:0 auto;">تجربة متكاملة من الخبز الطازج حتى التغليف الفاخر والتوصيل السريع لجميع مناسباتكم.</p>
     </div>
   </section>
 
   <main class="section">
     <div class="container">
-      <div class="features-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;margin-bottom:48px;">
-        <div class="card-box reveal">
-          <div class="feature-icon"><i data-lucide="flame"></i></div>
-          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">كيكات دخن طازجة يومياً</h3>
-          <p style="color:var(--kikati-muted);">نخبز كل طلب طازجاً في نفس اليوم باستخدام دقيق الدخن البلدي الفاخر لضمان طراوة مثالية ومذاق دافئ.</p>
-        </div>
-        <div class="card-box reveal">
-          <div class="feature-icon"><i data-lucide="layers"></i></div>
-          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">نكهات وحشوات متعددة</h3>
-          <p style="color:var(--kikati-muted);">من التمر الطبيعي الأصيل وحبة البركة إلى الجالكسي والنوتيلا واللوتس بيسكوف لتناسب جميع الأذواق.</p>
-        </div>
-        <div class="card-box reveal">
-          <div class="feature-icon"><i data-lucide="sparkles"></i></div>
-          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">طلبات الكيك المخصصة</h3>
-          <p style="color:var(--kikati-muted);">نوفر تجهيز طلبات خاصة حسب اختيارك للحجم والنكهة ومستوى التحلية لتلبية رغباتك بدقة.</p>
-        </div>
-        <div class="card-box reveal">
-          <div class="feature-icon"><i data-lucide="party-popper"></i></div>
-          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">كيكات المناسبات والجمعات</h3>
-          <p style="color:var(--kikati-muted);">صوانٍ عائلية وتوزيعات ميني أنيقة للأعياد، التخرج، حفلات الاستقبال، والاجتماعات الرسمية.</p>
-        </div>
-        <div class="card-box reveal">
-          <div class="feature-icon"><i data-lucide="gift"></i></div>
-          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">باقات وبوكسات الهدايا</h3>
-          <p style="color:var(--kikati-muted);">تغليف كيكتي الرسمي الفاخر مع إمكانية إضافة بطاقة إهداء مخصصة لمن تحب.</p>
-        </div>
-        <div class="card-box reveal">
-          <div class="feature-icon"><i data-lucide="calendar-heart"></i></div>
-          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">إصدارات موسمية وحصرية</h3>
-          <p style="color:var(--kikati-muted);">تشكيلات خاصة لرمضان والأعياد والشتاء بنكهات غنية مثل التمر الملكي والعسل والهيل.</p>
-        </div>
-      </div>
+      <div class="features-grid" id="services-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;margin-bottom:48px;"></div>
 
       <div class="newsletter-box reveal" style="background:linear-gradient(135deg,var(--kikati-pink),var(--kikati-pink-dark));">
         <div>
@@ -76,6 +45,27 @@
   <script>
     (async function () {
       await KIKATI.init();
+      const offerings = KIKATI.sections?.services?.offerings;
+      if (offerings) {
+        document.getElementById('services-title').textContent = offerings.title_ar;
+        document.getElementById('services-subtitle').textContent = offerings.subtitle_ar || '';
+      }
+      const items = offerings?.content?.items || [
+        { icon: 'flame', title: 'كيكات دخن طازجة يومياً', desc: 'نخبز كل طلب طازجاً في نفس اليوم باستخدام دقيق الدخن البلدي الفاخر.' },
+        { icon: 'layers', title: 'نكهات وحشوات متعددة', desc: 'التمر الطبيعي، الجالكسي، النوتيلا، واللوتس بيسكوف.' },
+        { icon: 'sparkles', title: 'طلبات الكيك المخصصة', desc: 'تجهيز طلبات خاصة حسب اختيارك للحجم والنكهة.' },
+        { icon: 'party-popper', title: 'كيكات المناسبات والجمعات', desc: 'صوانٍ عائلية وتوزيعات ميني أنيقة للأعياد والحفلات.' },
+        { icon: 'gift', title: 'باقات وبوكسات الهدايا', desc: 'تغليف كيكتي الرسمي الفاخر مع بطاقة إهداء.' },
+        { icon: 'calendar-heart', title: 'إصدارات موسمية وحصرية', desc: 'تشكيلات خاصة لرمضان والأعياد والشتاء.' }
+      ];
+      document.getElementById('services-grid').innerHTML = items.map(it => `
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="${KIKATI.esc(it.icon || 'sparkles')}"></i></div>
+          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">${KIKATI.esc(it.title)}</h3>
+          <p style="color:var(--kikati-muted);">${KIKATI.esc(it.desc)}</p>
+        </div>
+      `).join('');
+
       const wa = KIKATI.settings.whatsapp || '966566449774';
       document.getElementById('custom-wa-link').href =
         `https://wa.me/${wa}?text=${encodeURIComponent('مرحباً كيكتي 🍰، أرغب في الاستفسار عن طلب خاص للمناسبات.')}`;

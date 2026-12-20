@@ -88,21 +88,14 @@
     </section>
 
     <!-- Social / Instagram Gallery -->
-    <section class="section section-alt">
+    <section class="section section-alt" id="home-gallery-section">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-tag">@kikati.sa</span>
-          <h2 class="section-title">لقطات شهية من مطبخ كيكتي</h2>
-          <p class="section-subtitle">صور حقيقية لمنتجاتنا الطازجة وتغليف الهدايا الفاخر</p>
+          <span class="section-tag" id="gallery-tag">@kikati.sa</span>
+          <h2 class="section-title" id="gallery-title">لقطات شهية من مطبخ كيكتي</h2>
+          <p class="section-subtitle" id="gallery-subtitle">صور حقيقية لمنتجاتنا الطازجة وتغليف الهدايا الفاخر</p>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;">
-          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-dates-classic.png" alt="كيكة الدخن بالتمر" loading="lazy"></a>
-          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-galaxy.png" alt="كيكة الدخن بالجالكسي" loading="lazy"></a>
-          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-lotus.png" alt="كيكة الدخن باللوتس" loading="lazy"></a>
-          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-nutella.png" alt="كيكة الدخن بالنوتيلا" loading="lazy"></a>
-          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-dates-loaf.png" alt="قالب الدخن بالتمر" loading="lazy"></a>
-          <a href="/products.html" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);"><img src="/assets/images/millet-dates-royal.png" alt="كيكة الدخن الملكية" loading="lazy"></a>
-        </div>
+        <div id="gallery-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;"></div>
       </div>
     </section>
 
@@ -237,6 +230,24 @@
             <p>${KIKATI.esc(it.desc)}</p>
           </div>
         `).join('');
+      } else {
+        document.getElementById('why-kikati-section').style.display = 'none';
+      }
+
+      // 5b. Kitchen Gallery section
+      const galSec = KIKATI.sections?.home?.gallery;
+      if (galSec) {
+        document.getElementById('gallery-tag').textContent = galSec.content?.tag || '@kikati.sa';
+        document.getElementById('gallery-title').textContent = galSec.title_ar;
+        document.getElementById('gallery-subtitle').textContent = galSec.subtitle_ar || '';
+        const imgs = galSec.content?.images || [];
+        document.getElementById('gallery-grid').innerHTML = imgs.map(img => `
+          <a href="${KIKATI.esc(img.link || '/products.html')}" class="category-img-wrap" style="margin:0;border-radius:18px;box-shadow:var(--shadow-sm);">
+            <img src="${KIKATI.esc(img.url)}" alt="${KIKATI.esc(img.alt || 'كيكتي')}" loading="lazy">
+          </a>
+        `).join('');
+      } else {
+        document.getElementById('home-gallery-section').style.display = 'none';
       }
 
       // 6. Testimonials

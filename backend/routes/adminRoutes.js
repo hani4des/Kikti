@@ -454,6 +454,37 @@ router.delete('/banners/:id', (req, res) => {
   res.json({ success: true, message: 'تم حذف البنر.' });
 });
 
+// ==================== NEWS / PROMO TICKER ====================
+router.get('/ticker', (req, res) => {
+  res.json({ success: true, data: db.prepare('SELECT * FROM ticker_items ORDER BY sort_order ASC, id DESC').all() });
+});
+
+router.post('/ticker', (req, res) => {
+  const { text_ar, link_url, badge_text, sort_order, is_active } = req.body;
+  if (!text_ar) return res.status(400).json({ success: false, message: 'يرجى إدخال نص الإعلان.' });
+  const r = db.prepare('INSERT INTO ticker_items (text_ar, link_url, badge_text, sort_order, is_active) VALUES (?, ?, ?, ?, ?)').run(
+    text_ar.trim(), (link_url || '/offers.html').trim(), (badge_text || 'إعلان').trim(), Number(sort_order || 0), is_active !== false ? 1 : 0
+  );
+  logActivity(req.admin, 'إضافة خبر للشريط المتحرك', 'ticker', r.lastInsertRowid, text_ar);
+  res.status(201).json({ success: true, data: { id: r.lastInsertRowid } });
+});
+
+router.put('/ticker/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const { text_ar, link_url, badge_text, sort_order, is_active } = req.body;
+  db.prepare('UPDATE ticker_items SET text_ar=?, link_url=?, badge_text=?, sort_order=?, is_active=? WHERE id=?').run(
+    text_ar, link_url || '/offers.html', badge_text || '', Number(sort_order || 0), is_active ? 1 : 0, id
+  );
+  logActivity(req.admin, 'تعديل الشريط المتحرك', 'ticker', id, text_ar);
+  res.json({ success: true, message: 'تم تحديث الشريط المتحرك.' });
+});
+
+router.delete('/ticker/:id', (req, res) => {
+  db.prepare('DELETE FROM ticker_items WHERE id = ?').run(Number(req.params.id));
+  logActivity(req.admin, 'حذف عنصر من الشريط المتحرك', 'ticker', req.params.id);
+  res.json({ success: true, message: 'تم الحذف.' });
+});
+
 // ==================== CONTENT SECTIONS & NAV ====================
 router.get('/sections', (req, res) => {
   res.json({ success: true, data: db.prepare('SELECT * FROM sections ORDER BY page_key, sort_order').all() });

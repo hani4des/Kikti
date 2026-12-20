@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المحتوى والرسائل | لوحة تحكم كيكتي</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <div id="admin-sidebar-mount"></div>
+    <div class="admin-main">
+      <div id="admin-topbar-mount"></div>
+      <main class="admin-content">
+        <div class="card-box" style="margin-bottom:26px;">
+          <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">أقسام الموقع (الرئيسية ومن نحن)</h2>
+          <div id="sections-list" style="display:grid;gap:16px;"></div>
+        </div>
+
+        <div class="card-box" style="margin-bottom:26px;">
+          <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">روابط القائمة العلوية</h2>
+          <div id="nav-list" style="display:grid;gap:10px;"></div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--kikati-border);">
+            <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);">رسائل العملاء من نموذج التواصل</h2>
+          </div>
+          <table class="admin-table">
+            <thead><tr><th>الاسم</th><th>الجوال</th><th>الموضوع</th><th>الرسالة</th><th>إجراء</th></tr></thead>
+            <tbody id="messages-tbody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    (async function () {
+      await ADMIN.init('إدارة المحتوى والرسائل');
+
+      async function loadAll() {
+        const [secs, navs, msgs] = await Promise.all([
+          ADMIN.get('/api/admin/sections'),
+          ADMIN.get('/api/admin/nav'),
+          ADMIN.get('/api/admin/messages')
+        ]);
+
+        document.getElementById('sections-list').innerHTML = secs.map(s => `
+          <form class="js-sec-form" data-id="${s.id}" style="border:1px solid var(--kikati-border);padding:16px;border-radius:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong>${ADMIN.esc(s.page_key)} / ${ADMIN.esc(s.section_key)}</strong>
+              <label><input type="checkbox" class="js-sec-vis" ${s.is_visible ? 'checked' : ''} /> إظهار القسم</label>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <input type="text" class="form-control js-sec-title" value="${ADMIN.esc(s.title_ar)}" placeholder="العنوان" />
+              <input type="text" class="form-control js-sec-sub" value="${ADMIN.esc(s.subtitle_ar || '')}" placeholder="العنوان الفرعي" />
+            </div>
+            <textarea rows="3" class="form-control js-sec-json" style="font-family:monospace;font-size:0.84rem;margin-bottom:10px;">${ADMIN.esc(s.content_json)}</textarea>
+            <button type="submit" class="btn btn-primary btn-sm">حفظ القسم</button>
+          </form>
+        `).join('');
+
+        document.querySelectorAll('.js-sec-form').forEach(f => {
+          f.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await ADMIN.put(`/api/admin/sections/${f.dataset.id}`, {
+              title_ar: f.querySelector('.js-sec-title').value,
+              subtitle_ar: f.querySelector('.js-sec-sub').value,
+              content_json: f.querySelector('.js-sec-json').value,
+              is_visible: f.querySelector('.js-sec-vis').checked
+            });
+            ADMIN.toast('تم تحديث القسم');
+          });
+        });
+
+        document.getElementById('nav-list').innerHTML = navs.map(n => `
+          <form class="js-nav-form" data-id="${n.id}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <input type="text" class="form-control js-n-lbl" value="${ADMIN.esc(n.label_ar)}" style="max-width:180px;" />
+            <input type="text" class="form-control js-n-url" value="${ADMIN.esc(n.url)}" style="max-width:200px;" />
+            <input type="number" class="form-control js-n-ord" value="${n.sort_order}" style="max-width:90px;" />
+            <label><input type="checkbox" class="js-n-vis" ${n.is_visible ? 'checked' : ''} /> ظاهر</label>
+            <button type="submit" class="btn btn-brown btn-sm">حفظ</button>
+          </form>
+        `).join('');
+
+        document.querySelectorAll('.js-nav-form').forEach(f => {
+          f.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await ADMIN.put(`/api/admin/nav/${f.dataset.id}`, {
+              label_ar: f.querySelector('.js-n-lbl').value,
+              url: f.querySelector('.js-n-url').value,
+              sort_order: Number(f.querySelector('.js-n-ord').value),
+              is_visible: f.querySelector('.js-n-vis').checked
+            });
+            ADMIN.toast('تم تحديث القائمة');
+          });
+        });
+
+        document.getElementById('messages-tbody').innerHTML = msgs.map(m => `
+          <tr>
+            <td><strong>${ADMIN.esc(m.name)}</strong></td>
+            <td>${ADMIN.esc(m.phone)}</td>
+            <td>${ADMIN.esc(m.subject || '-')}</td>
+            <td>${ADMIN.esc(m.message)}</td>
+            <td><button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;" onclick="window.delMsg(${m.id})">حذف</button></td>
+          </tr>
+        `).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد رسائل</td></tr>';
+      }
+
+      window.delMsg = async (id) => { await ADMIN.del(`/api/admin/messages/${id}`); loadAll(); };
+      await loadAll();
+    })();
+  </script>
+</body>
+</html>

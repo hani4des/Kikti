@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>العروض والكوبونات | لوحة تحكم كيكتي</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <div id="admin-sidebar-mount"></div>
+    <div class="admin-main">
+      <div id="admin-topbar-mount"></div>
+      <main class="admin-content">
+        <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:24px;align-items:start;margin-bottom:34px;">
+          <form id="offer-form" class="card-box">
+            <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">إضافة / تعديل عرض ترويجي</h2>
+            <input type="hidden" id="o-id" />
+            <div class="form-group"><label class="form-label">عنوان العرض *</label><input type="text" id="o-title" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">العنوان الفرعي</label><input type="text" id="o-sub" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">التفاصيل</label><textarea id="o-desc" rows="2" class="form-control"></textarea></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group">
+                <label class="form-label">نوع الخصم</label>
+                <select id="o-type" class="form-control"><option value="percentage">نسبة مئوية %</option><option value="fixed">مبلغ ثابت ر.س</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">قيمة الخصم</label><input type="number" id="o-val" class="form-control" value="15" /></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group"><label class="form-label">تاريخ البداية</label><input type="date" id="o-start" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">تاريخ النهاية</label><input type="date" id="o-end" class="form-control" /></div>
+            </div>
+            <div class="form-group"><label class="form-label">نص الشارة</label><input type="text" id="o-badge" class="form-control" placeholder="عرض خاص" /></div>
+            <div class="form-group"><label class="form-label">رابط صورة العرض</label><input type="text" id="o-img" class="form-control" value="/assets/images/millet-nutella.png" /></div>
+            <div style="display:flex;gap:16px;margin-bottom:14px;">
+              <label><input type="checkbox" id="o-active" checked /> مفعل</label>
+              <label><input type="checkbox" id="o-feat" /> عرض رئيسي</label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">حفظ العرض</button>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>العرض</th><th>الخصم</th><th>الانتهاء</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody id="offers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <h2 style="font-size:1.3rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">أكواد الخصم (الكوبونات)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:24px;align-items:start;">
+          <form id="coupon-form" class="card-box">
+            <div class="form-group"><label class="form-label">كود الخصم *</label><input type="text" id="cp-code" class="form-control" placeholder="KIKATI20" required /></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group"><label class="form-label">النوع</label><select id="cp-type" class="form-control"><option value="percentage">نسبة %</option><option value="fixed">مبلغ ثابت ر.س</option></select></div>
+              <div class="form-group"><label class="form-label">القيمة *</label><input type="number" id="cp-val" class="form-control" required /></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group"><label class="form-label">الحد الأدنى للطلب</label><input type="number" id="cp-min" class="form-control" value="40" /></div>
+              <div class="form-group"><label class="form-label">الحد الأقصى للاستخدام</label><input type="number" id="cp-max" class="form-control" value="200" /></div>
+            </div>
+            <button type="submit" class="btn btn-brown" style="width:100%;">إنشاء كوبون</button>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>الكود</th><th>القيمة</th><th>الاستخدام</th><th>إجراءات</th></tr></thead>
+              <tbody id="coupons-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    (async function () {
+      await ADMIN.init('العروض والكوبونات');
+      let offers = [];
+      async function loadAll() {
+        const [offs, coups] = await Promise.all([ADMIN.get('/api/admin/offers'), ADMIN.get('/api/admin/coupons')]);
+        offers = offs;
+        document.getElementById('offers-tbody').innerHTML = offs.map(o => `
+          <tr>
+            <td><strong>${ADMIN.esc(o.title_ar)}</strong></td>
+            <td>${o.discount_value} ${o.discount_type === 'percentage' ? '%' : 'ر.س'}</td>
+            <td>${ADMIN.esc(o.end_date || 'مفتوح')}</td>
+            <td><span class="status-pill ${o.is_active ? 'status-delivered' : 'status-cancelled'}">${o.is_active ? 'نشط' : 'معطل'}</span></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="window.editOff(${o.id})">تعديل</button>
+              <button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;" onclick="window.delOff(${o.id})">حذف</button>
+            </td>
+          </tr>
+        `).join('');
+
+        document.getElementById('coupons-tbody').innerHTML = coups.map(c => `
+          <tr>
+            <td><strong>${ADMIN.esc(c.code)}</strong></td>
+            <td>${c.discount_value} ${c.discount_type === 'percentage' ? '%' : 'ر.س'}</td>
+            <td>${c.used_count} / ${c.max_uses}</td>
+            <td><button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;" onclick="window.delCoup(${c.id})">حذف</button></td>
+          </tr>
+        `).join('');
+      }
+      window.editOff = (id) => {
+        const o = offers.find(x => x.id === id);
+        if (!o) return;
+        document.getElementById('o-id').value = o.id;
+        document.getElementById('o-title').value = o.title_ar;
+        document.getElementById('o-sub').value = o.subtitle_ar || '';
+        document.getElementById('o-desc').value = o.description_ar || '';
+        document.getElementById('o-type').value = o.discount_type;
+        document.getElementById('o-val').value = o.discount_value;
+        document.getElementById('o-start').value = o.start_date || '';
+        document.getElementById('o-end').value = o.end_date || '';
+        document.getElementById('o-badge').value = o.badge_text || '';
+        document.getElementById('o-img').value = o.banner_image || '';
+        document.getElementById('o-active').checked = Boolean(o.is_active);
+        document.getElementById('o-feat').checked = Boolean(o.is_featured);
+      };
+      window.delOff = async (id) => { if (confirm('حذف العرض؟')) { await ADMIN.del(`/api/admin/offers/${id}`); loadAll(); } };
+      window.delCoup = async (id) => { if (confirm('حذف الكوبون؟')) { await ADMIN.del(`/api/admin/coupons/${id}`); loadAll(); } };
+
+      document.getElementById('offer-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('o-id').value;
+        const body = {
+          title_ar: document.getElementById('o-title').value,
+          subtitle_ar: document.getElementById('o-sub').value,
+          description_ar: document.getElementById('o-desc').value,
+          discount_type: document.getElementById('o-type').value,
+          discount_value: Number(document.getElementById('o-val').value),
+          start_date: document.getElementById('o-start').value || null,
+          end_date: document.getElementById('o-end').value || null,
+          badge_text: document.getElementById('o-badge').value,
+          banner_image: document.getElementById('o-img').value,
+          is_active: document.getElementById('o-active').checked,
+          is_featured: document.getElementById('o-feat').checked
+        };
+        if (id) await ADMIN.put(`/api/admin/offers/${id}`, body);
+        else await ADMIN.post('/api/admin/offers', body);
+        ADMIN.toast('تم حفظ العرض');
+        e.target.reset();
+        document.getElementById('o-id').value = '';
+        loadAll();
+      });
+
+      document.getElementById('coupon-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await ADMIN.post('/api/admin/coupons', {
+            code: document.getElementById('cp-code').value,
+            discount_type: document.getElementById('cp-type').value,
+            discount_value: Number(document.getElementById('cp-val').value),
+            min_order_amount: Number(document.getElementById('cp-min').value),
+            max_uses: Number(document.getElementById('cp-max').value)
+          });
+          ADMIN.toast('تم إنشاء الكوبون');
+          e.target.reset();
+          loadAll();
+        } catch (err) { ADMIN.toast(err.message); }
+      });
+
+      await loadAll();
+    })();
+  </script>
+</body>
+</html>

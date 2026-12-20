@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظرة عامة | لوحة تحكم كيكتي</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <div id="admin-sidebar-mount"></div>
+    <div class="admin-main">
+      <div id="admin-topbar-mount"></div>
+      <main class="admin-content">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-bottom:26px;align-items:start;">
+          <div class="card-box">
+            <h2 style="font-size:1.15rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">إحصائيات المبيعات اليومية (ر.س)</h2>
+            <canvas id="salesChart" height="140"></canvas>
+          </div>
+          <div class="card-box">
+            <h2 style="font-size:1.15rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">إجراءات سريعة</h2>
+            <div style="display:grid;gap:10px;">
+              <a href="/admin/products.html" class="btn btn-primary btn-sm">+ إضافة منتج جديد</a>
+              <a href="/admin/offers.html" class="btn btn-brown btn-sm">+ إنشاء عرض أو كوبون</a>
+              <a href="/admin/orders.html" class="btn btn-outline btn-sm">مراجعة الطلبات المعلقة</a>
+              <a href="/admin/banners.html" class="btn btn-outline btn-sm">تحديث بنرات الصفحة الرئيسية</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <div style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--kikati-border);">
+            <h2 style="font-size:1.15rem;font-weight:900;color:var(--kikati-brown);">أحدث الطلبات</h2>
+            <a href="/admin/orders.html" style="color:var(--kikati-pink);font-weight:800;font-size:0.9rem;">عرض الكل &larr;</a>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>العميل</th>
+                <th>الجوال</th>
+                <th>الإجمالي</th>
+                <th>الحالة</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="recent-orders-body"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    (async function () {
+      await ADMIN.init('نظرة عامة على المتجر');
+      const statusLabels = {
+        pending: 'قيد المراجعة', confirmed: 'مؤكد', preparing: 'قيد التحضير',
+        out_for_delivery: 'في التوصيل', delivered: 'مكتمل', cancelled: 'ملغي'
+      };
+
+      try {
+        const data = await ADMIN.get('/api/admin/dashboard');
+        const s = data.stats;
+        document.getElementById('kpi-grid').innerHTML = `
+          <div class="kpi-card">
+            <div><div class="kpi-label">إجمالي المبيعات</div><div class="kpi-value">${s.totalRevenue} ر.س</div></div>
+            <div class="feature-icon" style="margin:0;"><i data-lucide="banknote"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="kpi-label">إجمالي الطلبات</div><div class="kpi-value">${s.totalOrders}</div></div>
+            <div class="feature-icon" style="margin:0;"><i data-lucide="shopping-bag"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="kpi-label">طلبات قيد الانتظار</div><div class="kpi-value" style="color:var(--kikati-pink);">${s.pendingOrders}</div></div>
+            <div class="feature-icon" style="margin:0;"><i data-lucide="clock"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="kpi-label">إجمالي المنتجات</div><div class="kpi-value">${s.totalProducts}</div></div>
+            <div class="feature-icon" style="margin:0;"><i data-lucide="cake"></i></div>
+          </div>
+        `;
+
+        document.getElementById('recent-orders-body').innerHTML = data.recentOrders.map(o => `
+          <tr>
+            <td><strong>${ADMIN.esc(o.order_number)}</strong></td>
+            <td>${ADMIN.esc(o.customer_name)}</td>
+            <td>${ADMIN.esc(o.customer_phone)}</td>
+            <td><strong style="color:var(--kikati-pink);">${o.total_amount} ر.س</strong></td>
+            <td><span class="status-pill status-${ADMIN.esc(o.status)}">${statusLabels[o.status] || o.status}</span></td>
+            <td>${ADMIN.esc((o.created_at || '').slice(0, 16))}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد طلبات حتى الآن</td></tr>';
+
+        if (window.Chart && data.dailyRevenue.length) {
+          new Chart(document.getElementById('salesChart'), {
+            type: 'bar',
+            data: {
+              labels: data.dailyRevenue.map(d => d.day),
+              datasets: [{
+                label: 'المبيعات (ر.س)',
+                data: data.dailyRevenue.map(d => d.revenue),
+                backgroundColor: '#EC3B7F',
+                borderRadius: 8
+              }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+          });
+        }
+        if (window.lucide) window.lucide.createIcons();
+      } catch (err) {
+        ADMIN.toast(err.message);
+      }
+    })();
+  </script>
+</body>
+</html>

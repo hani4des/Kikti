@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البنرات والسلايدر | لوحة تحكم كيكتي</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <div id="admin-sidebar-mount"></div>
+    <div class="admin-main">
+      <div id="admin-topbar-mount"></div>
+      <main class="admin-content">
+        <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:24px;align-items:start;">
+          <form id="banner-form" class="card-box">
+            <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">إضافة / تعديل شريحة سلايدر</h2>
+            <input type="hidden" id="b-id" />
+            <div class="form-group"><label class="form-label">العنوان الرئيسي *</label><input type="text" id="b-title" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">العنوان الفرعي</label><input type="text" id="b-sub" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">الوصف</label><textarea id="b-desc" rows="2" class="form-control"></textarea></div>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+              <div class="form-group"><label class="form-label">رابط الصورة *</label><input type="text" id="b-img" class="form-control" value="/assets/images/millet-dates-classic.png" required /></div>
+              <div class="form-group"><label class="btn btn-outline btn-sm" style="cursor:pointer;">رفع<input type="file" id="b-file" accept="image/*" style="display:none;" /></label></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group"><label class="form-label">نص الزر</label><input type="text" id="b-cta" class="form-control" value="اطلب الآن" /></div>
+              <div class="form-group"><label class="form-label">رابط الزر</label><input type="text" id="b-link" class="form-control" value="/products.html" /></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group"><label class="form-label">شارة</label><input type="text" id="b-badge" class="form-control" placeholder="40 ريال فقط" /></div>
+              <div class="form-group"><label class="form-label">الترتيب</label><input type="number" id="b-order" class="form-control" value="1" /></div>
+            </div>
+            <div class="form-group"><label><input type="checkbox" id="b-active" checked /> مفعل</label></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">حفظ البنر</button>
+          </form>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>الصورة</th><th>العنوان</th><th>الترتيب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody id="banners-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    (async function () {
+      await ADMIN.init('البنرات والسلايدر');
+      let banners = [];
+      async function load() {
+        banners = await ADMIN.get('/api/admin/banners');
+        document.getElementById('banners-tbody').innerHTML = banners.map(b => `
+          <tr>
+            <td><img src="${ADMIN.esc(b.image_url)}" style="width:68px;height:44px;object-fit:cover;border-radius:8px;"></td>
+            <td><strong>${ADMIN.esc(b.title_ar)}</strong></td>
+            <td>${b.sort_order}</td>
+            <td><span class="status-pill ${b.is_active ? 'status-delivered' : 'status-cancelled'}">${b.is_active ? 'نشط' : 'مخفي'}</span></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="window.editBanner(${b.id})">تعديل</button>
+              <button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;" onclick="window.delBanner(${b.id})">حذف</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+      window.editBanner = (id) => {
+        const b = banners.find(x => x.id === id);
+        if (!b) return;
+        document.getElementById('b-id').value = b.id;
+        document.getElementById('b-title').value = b.title_ar;
+        document.getElementById('b-sub').value = b.subtitle_ar || '';
+        document.getElementById('b-desc').value = b.description_ar || '';
+        document.getElementById('b-img').value = b.image_url;
+        document.getElementById('b-cta').value = b.cta_text || '';
+        document.getElementById('b-link').value = b.cta_link || '';
+        document.getElementById('b-badge').value = b.badge_text || '';
+        document.getElementById('b-order').value = b.sort_order || 0;
+        document.getElementById('b-active').checked = Boolean(b.is_active);
+      };
+      window.delBanner = async (id) => { if (confirm('حذف البنر؟')) { await ADMIN.del(`/api/admin/banners/${id}`); load(); } };
+      document.getElementById('b-file').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        document.getElementById('b-img').value = await ADMIN.uploadImage(f);
+        ADMIN.toast('تم رفع الصورة');
+      });
+      document.getElementById('banner-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('b-id').value;
+        const body = {
+          title_ar: document.getElementById('b-title').value,
+          subtitle_ar: document.getElementById('b-sub').value,
+          description_ar: document.getElementById('b-desc').value,
+          image_url: document.getElementById('b-img').value,
+          cta_text: document.getElementById('b-cta').value,
+          cta_link: document.getElementById('b-link').value,
+          badge_text: document.getElementById('b-badge').value,
+          placement: 'hero',
+          sort_order: Number(document.getElementById('b-order').value),
+          is_active: document.getElementById('b-active').checked
+        };
+        if (id) await ADMIN.put(`/api/admin/banners/${id}`, body);
+        else await ADMIN.post('/api/admin/banners', body);
+        ADMIN.toast('تم حفظ البنر');
+        e.target.reset();
+        document.getElementById('b-id').value = '';
+        load();
+      });
+      await load();
+    })();
+  </script>
+</body>
+</html>

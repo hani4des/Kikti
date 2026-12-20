@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الإعدادات والصلاحيات | لوحة تحكم كيكتي</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <div id="admin-sidebar-mount"></div>
+    <div class="admin-main">
+      <div id="admin-topbar-mount"></div>
+      <main class="admin-content">
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:start;margin-bottom:28px;">
+          <form id="settings-form" class="card-box">
+            <h2 style="font-size:1.25rem;font-weight:900;color:var(--kikati-brown);margin-bottom:16px;">بيانات التواصل وإعدادات المتجر والـ SEO</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group"><label class="form-label">رقم الجوال</label><input type="text" name="phone" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">رقم الواتساب (دولي بدون +)</label><input type="text" name="whatsapp" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input type="email" name="email" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">العنوان</label><input type="text" name="address_ar" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">ساعات العمل</label><input type="text" name="working_hours_ar" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">الشعار (URL)</label><input type="text" name="logo_url" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">رسوم التوصيل (ر.س)</label><input type="number" name="delivery_fee" class="form-control" /></div>
+              <div class="form-group"><label class="form-label">الحد الأدنى للتوصيل المجاني</label><input type="number" name="free_delivery_threshold" class="form-control" /></div>
+            </div>
+            <div class="form-group"><label class="form-label">الوصف التعريفي (SEO Meta Description)</label><textarea name="meta_description" rows="2" class="form-control"></textarea></div>
+            <button type="submit" class="btn btn-primary">حفظ كافة الإعدادات</button>
+          </form>
+
+          <div style="display:grid;gap:20px;">
+            <form id="pw-form" class="card-box">
+              <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);margin-bottom:14px;">تغيير كلمة المرور</h2>
+              <div class="form-group"><label class="form-label">كلمة المرور الحالية</label><input type="password" id="cur-pw" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">كلمة المرور الجديدة</label><input type="password" id="new-pw" class="form-control" required /></div>
+              <button type="submit" class="btn btn-brown" style="width:100%;">تحديث كلمة المرور</button>
+            </form>
+
+            <div class="card-box">
+              <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);margin-bottom:10px;">النسخ الاحتياطي</h2>
+              <p style="font-size:0.88rem;color:var(--kikati-muted);margin-bottom:14px;">قم بتنزيل نسخة احتياطية كاملة لبيانات المنتجات والطلبات والإعدادات بصيغة JSON.</p>
+              <a href="/api/admin/backup" class="btn btn-outline" style="width:100%;">تنزيل نسخة احتياطية الآن</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--kikati-border);">
+            <h2 style="font-size:1.2rem;font-weight:900;color:var(--kikati-brown);">سجل نشاط المشرفين</h2>
+          </div>
+          <table class="admin-table">
+            <thead><tr><th>المشرف</th><th>الإجراء</th><th>القسم</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    (async function () {
+      await ADMIN.init('الإعدادات والصلاحيات');
+      const [settings, logs] = await Promise.all([
+        ADMIN.get('/api/admin/settings'),
+        ADMIN.get('/api/admin/logs')
+      ]);
+
+      const form = document.getElementById('settings-form');
+      Object.entries(settings).forEach(([k, v]) => {
+        if (form.elements[k]) form.elements[k].value = v;
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {};
+        new FormData(form).forEach((v, k) => { body[k] = v; });
+        await ADMIN.put('/api/admin/settings', body);
+        ADMIN.toast('تم حفظ الإعدادات بنجاح');
+      });
+
+      document.getElementById('pw-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await ADMIN.post('/api/admin/change-password', {
+            current_password: document.getElementById('cur-pw').value,
+            new_password: document.getElementById('new-pw').value
+          });
+          ADMIN.toast('تم تحديث كلمة المرور بنجاح');
+          e.target.reset();
+        } catch (err) {
+          ADMIN.toast(err.message);
+        }
+      });
+
+      document.getElementById('logs-tbody').innerHTML = logs.map(l => `
+        <tr>
+          <td><strong>${ADMIN.esc(l.admin_username || 'system')}</strong></td>
+          <td>${ADMIN.esc(l.action)}</td>
+          <td>${ADMIN.esc(l.entity_type || '-')}</td>
+          <td>${ADMIN.esc(l.details || '-')}</td>
+          <td>${ADMIN.esc((l.created_at || '').slice(0, 16))}</td>
+        </tr>
+      `).join('');
+    })();
+  </script>
+</body>
+</html>

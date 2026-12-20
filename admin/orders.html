@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الطلبات | لوحة تحكم كيكتي</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <div id="admin-sidebar-mount"></div>
+    <div class="admin-main">
+      <div id="admin-topbar-mount"></div>
+      <main class="admin-content">
+        <div class="card-box no-print" style="margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <input type="search" id="ord-search" class="form-control" placeholder="ابحث برقم الطلب، اسم العميل، أو الجوال..." style="max-width:300px;" />
+          <select id="ord-status-filter" class="form-control" style="max-width:200px;">
+            <option value="all">جميع الحالات</option>
+            <option value="pending">قيد المراجعة</option>
+            <option value="confirmed">مؤكد</option>
+            <option value="preparing">قيد التحضير</option>
+            <option value="out_for_delivery">في التوصيل</option>
+            <option value="delivered">تم التوصيل</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </div>
+
+        <div class="admin-table-wrap no-print">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>العميل</th>
+                <th>الجوال</th>
+                <th>التوصيل</th>
+                <th>الإجمالي</th>
+                <th>تحديث الحالة</th>
+                <th>التفاصيل والفاتورة</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Order Details & Print Invoice Modal -->
+  <div class="modal-overlay" id="order-modal">
+    <div class="modal-card">
+      <button type="button" class="icon-btn no-print" id="close-ord-modal" style="position:absolute;top:16px;left:16px;"><i data-lucide="x"></i></button>
+      <div id="order-invoice-body"></div>
+      <div class="no-print" style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">طباعة الفاتورة</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    (async function () {
+      await ADMIN.init('إدارة الطلبات');
+      let orders = [];
+      const statuses = [
+        ['pending', 'قيد المراجعة'],
+        ['confirmed', 'مؤكد'],
+        ['preparing', 'قيد التحضير'],
+        ['out_for_delivery', 'في التوصيل'],
+        ['delivered', 'تم التوصيل'],
+        ['cancelled', 'ملغي']
+      ];
+
+      async function loadOrders() {
+        const q = document.getElementById('ord-search').value.trim();
+        const st = document.getElementById('ord-status-filter').value;
+        const qs = new URLSearchParams();
+        if (q) qs.set('search', q);
+        if (st !== 'all') qs.set('status', st);
+        orders = await ADMIN.get(`/api/admin/orders?${qs.toString()}`);
+
+        document.getElementById('orders-tbody').innerHTML = orders.map(o => `
+          <tr>
+            <td><strong>${ADMIN.esc(o.order_number)}</strong><br><small style="color:var(--kikati-muted);">${ADMIN.esc((o.created_at || '').slice(0, 16))}</small></td>
+            <td>${ADMIN.esc(o.customer_name)}</td>
+            <td><a href="tel:${ADMIN.esc(o.customer_phone)}">${ADMIN.esc(o.customer_phone)}</a></td>
+            <td>${o.delivery_type === 'pickup' ? 'استلام من الفرع' : ADMIN.esc(o.delivery_city)}</td>
+            <td><strong style="color:var(--kikati-pink);">${o.total_amount} ر.س</strong></td>
+            <td>
+              <select class="form-control" style="padding:6px 10px;font-size:0.85rem;" onchange="window.changeOrderStatus(${o.id}, this.value)">
+                ${statuses.map(([k, lbl]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </td>
+            <td><button type="button" class="btn btn-outline btn-sm" onclick="window.viewOrder(${o.id})">عرض / طباعة</button></td>
+          </tr>
+        `).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد طلبات مطابقة</td></tr>';
+      }
+
+      window.changeOrderStatus = async (id, status) => {
+        await ADMIN.put(`/api/admin/orders/${id}/status`, { status });
+        ADMIN.toast('تم تحديث حالة الطلب');
+      };
+
+      window.viewOrder = (id) => {
+        const o = orders.find(x => x.id === id);
+        if (!o) return;
+        document.getElementById('order-invoice-body').innerHTML = `
+          <div style="text-align:center;border-bottom:2px dashed var(--kikati-border);padding-bottom:14px;margin-bottom:16px;">
+            <img src="/assets/images/logo.png" alt="كيكتي" style="height:56px;margin:0 auto 6px;">
+            <h2 style="font-weight:900;color:var(--kikati-brown);">فاتورة طلب — ${ADMIN.esc(o.order_number)}</h2>
+            <small style="color:var(--kikati-muted);">${ADMIN.esc(o.created_at)}</small>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;font-size:0.92rem;">
+            <div><strong>العميل:</strong> ${ADMIN.esc(o.customer_name)}</div>
+            <div><strong>الجوال:</strong> ${ADMIN.esc(o.customer_phone)}</div>
+            <div><strong>طريقة الاستلام:</strong> ${o.delivery_type === 'pickup' ? 'استلام من الفرع' : 'توصيل للمنزل'}</div>
+            <div><strong>العنوان:</strong> ${ADMIN.esc(o.delivery_city)} - ${ADMIN.esc(o.delivery_address)}</div>
+          </div>
+          <table class="admin-table" style="margin-bottom:16px;">
+            <thead><tr><th>المنتج</th><th>الحجم</th><th>الكمية</th><th>السعر</th></tr></thead>
+            <tbody>
+              ${(o.items || []).map(i => `
+                <tr>
+                  <td>${ADMIN.esc(i.name_ar)}</td>
+                  <td>${ADMIN.esc(i.size || '')}</td>
+                  <td>${i.quantity}</td>
+                  <td>${(i.price * i.quantity)} ر.س</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div style="display:grid;gap:6px;max-width:280px;margin-right:auto;font-size:0.95rem;">
+            <div style="display:flex;justify-content:space-between;"><span>المجموع الفرعي:</span><strong>${o.subtotal} ر.س</strong></div>
+            ${o.discount_amount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>الخصم:</span><strong>-${o.discount_amount} ر.س</strong></div>` : ''}
+            <div style="display:flex;justify-content:space-between;"><span>التوصيل:</span><strong>${o.delivery_fee} ر.س</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:1.15rem;color:var(--kikati-pink);"><strong>الإجمالي النهائي:</strong><strong>${o.total_amount} ر.س</strong></div>
+          </div>
+        `;
+        document.getElementById('order-modal').classList.add('open');
+        if (window.lucide) window.lucide.createIcons();
+      };
+
+      document.getElementById('close-ord-modal').onclick = () => document.getElementById('order-modal').classList.remove('open');
+      document.getElementById('ord-search').addEventListener('input', loadOrders);
+      document.getElementById('ord-status-filter').addEventListener('change', loadOrders);
+      await loadOrders();
+    })();
+  </script>
+</body>
+</html>

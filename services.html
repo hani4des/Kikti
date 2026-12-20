@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ماذا نقدم | كيكتي KIKATI</title>
+  <meta name="description" content="خدمات ومنتجات كيكتي: كيكات دخن طازجة، نكهات متعددة، طلبات خاصة للمناسبات، وبوكسات هدايا فاخرة." />
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-tag">خدماتنا ومميزاتنا</span>
+      <h1>ماذا نقدم في كيكتي؟</h1>
+      <p style="color:var(--kikati-muted);max-width:620px;margin:0 auto;">تجربة متكاملة من الخبز الطازج حتى التغليف الفاخر والتوصيل السريع لجميع مناسباتكم.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="features-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;margin-bottom:48px;">
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="flame"></i></div>
+          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">كيكات دخن طازجة يومياً</h3>
+          <p style="color:var(--kikati-muted);">نخبز كل طلب طازجاً في نفس اليوم باستخدام دقيق الدخن البلدي الفاخر لضمان طراوة مثالية ومذاق دافئ.</p>
+        </div>
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="layers"></i></div>
+          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">نكهات وحشوات متعددة</h3>
+          <p style="color:var(--kikati-muted);">من التمر الطبيعي الأصيل وحبة البركة إلى الجالكسي والنوتيلا واللوتس بيسكوف لتناسب جميع الأذواق.</p>
+        </div>
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="sparkles"></i></div>
+          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">طلبات الكيك المخصصة</h3>
+          <p style="color:var(--kikati-muted);">نوفر تجهيز طلبات خاصة حسب اختيارك للحجم والنكهة ومستوى التحلية لتلبية رغباتك بدقة.</p>
+        </div>
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="party-popper"></i></div>
+          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">كيكات المناسبات والجمعات</h3>
+          <p style="color:var(--kikati-muted);">صوانٍ عائلية وتوزيعات ميني أنيقة للأعياد، التخرج، حفلات الاستقبال، والاجتماعات الرسمية.</p>
+        </div>
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="gift"></i></div>
+          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">باقات وبوكسات الهدايا</h3>
+          <p style="color:var(--kikati-muted);">تغليف كيكتي الرسمي الفاخر مع إمكانية إضافة بطاقة إهداء مخصصة لمن تحب.</p>
+        </div>
+        <div class="card-box reveal">
+          <div class="feature-icon"><i data-lucide="calendar-heart"></i></div>
+          <h3 style="font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">إصدارات موسمية وحصرية</h3>
+          <p style="color:var(--kikati-muted);">تشكيلات خاصة لرمضان والأعياد والشتاء بنكهات غنية مثل التمر الملكي والعسل والهيل.</p>
+        </div>
+      </div>
+
+      <div class="newsletter-box reveal" style="background:linear-gradient(135deg,var(--kikati-pink),var(--kikati-pink-dark));">
+        <div>
+          <h2 style="font-size:1.55rem;font-weight:900;margin-bottom:6px;">هل لديك مناسبة قادمة أو طلب خاص؟</h2>
+          <p style="color:#FFE8F1;">تواصل معنا مباشرة عبر الواتساب لتنسيق باقتك الخاصة بأفضل سعر.</p>
+        </div>
+        <a id="custom-wa-link" href="#" target="_blank" rel="noopener" class="btn btn-brown">
+          <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+          <span>اطلب تنسيقاً خاصاً عبر واتساب</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+      const wa = KIKATI.settings.whatsapp || '966566449774';
+      document.getElementById('custom-wa-link').href =
+        `https://wa.me/${wa}?text=${encodeURIComponent('مرحباً كيكتي 🍰، أرغب في الاستفسار عن طلب خاص للمناسبات.')}`;
+      if (window.lucide) window.lucide.createIcons();
+      KIKATI.initScrollReveal();
+    })();
+  </script>
+</body>
+</html>

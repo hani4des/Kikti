@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل المنتج | كيكتي KIKATI</title>
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main class="section">
+    <div class="container">
+      <div style="margin-bottom:20px;font-size:0.9rem;color:var(--kikati-muted);">
+        <a href="/index.html">الرئيسية</a> / <a href="/products.html">منتجاتنا</a> / <span id="crumb-name">...</span>
+      </div>
+
+      <div id="product-detail-container" class="card-box" style="margin-bottom:56px;">
+        <p style="text-align:center;padding:40px;">جاري تحميل تفاصيل المنتج...</p>
+      </div>
+
+      <section>
+        <div class="section-header" style="margin-bottom:28px;">
+          <h2 class="section-title">نكهات أخرى قد تعجبك</h2>
+        </div>
+        <div class="products-grid" id="related-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('slug') || 'classic-dates-millet-cake';
+      const container = document.getElementById('product-detail-container');
+
+      try {
+        const data = await KIKATI.apiGet(`/api/public/products/${encodeURIComponent(slug)}`);
+        const p = data.product;
+        document.title = `${p.name_ar} | كيكتي KIKATI`;
+        document.getElementById('crumb-name').textContent = p.name_ar;
+
+        const sizes = p.sizes && p.sizes.length ? p.sizes : [{ label: 'حجم وسط', price: p.price }];
+        const images = p.images && p.images.length ? p.images : [p.primary_image];
+
+        container.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:34px;align-items:start;">
+            <div>
+              <div style="border-radius:var(--radius-lg);overflow:hidden;border:2px solid var(--kikati-border);margin-bottom:12px;background:var(--kikati-cream-alt);">
+                <img id="main-prod-img" src="${KIKATI.esc(images[0])}" alt="${KIKATI.esc(p.name_ar)}" style="width:100%;aspect-ratio:16/11;object-fit:cover;">
+              </div>
+              ${images.length > 1 ? `
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  ${images.map(img => `<img src="${KIKATI.esc(img)}" class="js-thumb" style="width:84px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid var(--kikati-border);" alt="صورة إضافية">`).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <div>
+              <span class="section-tag">${KIKATI.esc(p.category_name || 'كيكتي')}</span>
+              <h1 style="font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:900;color:var(--kikati-brown);margin-bottom:10px;">${KIKATI.esc(p.name_ar)}</h1>
+              <p style="color:var(--kikati-muted);font-size:1.02rem;margin-bottom:16px;">${KIKATI.esc(p.description || p.short_description)}</p>
+
+              <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:18px;">
+                <strong id="pd-price" style="font-size:2rem;color:var(--kikati-pink);font-weight:900;">${sizes[0].price} ر.س</strong>
+                ${p.compare_price ? `<span style="text-decoration:line-through;color:var(--kikati-muted);">${p.compare_price} ر.س</span>` : ''}
+                <span style="margin-right:auto;font-size:0.86rem;font-weight:800;color:${p.is_available ? 'var(--kikati-success)' : 'var(--kikati-danger)'};">
+                  ${p.is_available ? '● متوفر وجاهز للتحضير' : '● غير متوفر حالياً'}
+                </span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">اختر الحجم:</label>
+                <select id="pd-size" class="form-control">
+                  ${sizes.map((s, idx) => `<option value="${idx}">${KIKATI.esc(s.label)} — ${s.price} ر.س</option>`).join('')}
+                </select>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px;">
+                <span class="form-label" style="margin:0;">الكمية:</span>
+                <div class="qty-control">
+                  <button type="button" id="pd-minus">-</button>
+                  <span id="pd-qty">1</span>
+                  <button type="button" id="pd-plus">+</button>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
+                <button type="button" id="pd-add-btn" class="btn btn-primary" style="flex:1;" ${!p.is_available ? 'disabled' : ''}>
+                  <i data-lucide="shopping-bag" style="width:18px;height:18px;"></i>
+                  <span>أضف إلى السلة</span>
+                </button>
+                <a id="pd-wa-btn" href="${KIKATI.buildWhatsAppProductUrl(p.name_ar, sizes[0].label, sizes[0].price, 1)}" target="_blank" rel="noopener" class="btn btn-whatsapp">
+                  <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+                  <span>اطلب مباشرة عبر واتساب</span>
+                </a>
+              </div>
+
+              ${p.ingredients ? `
+                <div style="background:var(--kikati-cream);padding:14px 18px;border-radius:14px;border:1px dashed var(--kikati-border);">
+                  <strong style="color:var(--kikati-brown);display:block;margin-bottom:4px;">🌿 المكونات الطبيعية:</strong>
+                  <span style="font-size:0.9rem;color:var(--kikati-muted);">${KIKATI.esc(p.ingredients)}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        // JSON-LD Structured Data for SEO
+        const ld = document.createElement('script');
+        ld.type = 'application/ld+json';
+        ld.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: p.name_ar,
+          description: p.short_description,
+          image: window.location.origin + p.primary_image,
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'SAR',
+            price: p.price,
+            availability: p.is_available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+          }
+        });
+        document.head.appendChild(ld);
+
+        container.querySelectorAll('.js-thumb').forEach(img => {
+          img.addEventListener('click', () => {
+            document.getElementById('main-prod-img').src = img.src;
+          });
+        });
+
+        let qty = 1;
+        const sizeSel = document.getElementById('pd-size');
+        const qtyEl = document.getElementById('pd-qty');
+        const priceEl = document.getElementById('pd-price');
+        const waBtn = document.getElementById('pd-wa-btn');
+
+        const sync = () => {
+          const chosen = sizes[Number(sizeSel.value)] || sizes[0];
+          qtyEl.textContent = qty;
+          priceEl.textContent = `${chosen.price * qty} ر.س`;
+          waBtn.href = KIKATI.buildWhatsAppProductUrl(p.name_ar, chosen.label, chosen.price, qty);
+        };
+
+        sizeSel.addEventListener('change', sync);
+        document.getElementById('pd-minus').onclick = () => { if (qty > 1) { qty--; sync(); } };
+        document.getElementById('pd-plus').onclick = () => { qty++; sync(); };
+        document.getElementById('pd-add-btn').onclick = () => {
+          const chosen = sizes[Number(sizeSel.value)] || sizes[0];
+          KIKATI.addToCart(p, chosen, qty);
+        };
+
+        const relGrid = document.getElementById('related-grid');
+        relGrid.innerHTML = (data.related || []).map(r => KIKATI.renderProductCard(r)).join('');
+        KIKATI.bindProductEvents(relGrid, data.related || []);
+        if (window.lucide) window.lucide.createIcons();
+        KIKATI.initScrollReveal();
+      } catch (err) {
+        container.innerHTML = `<p style="text-align:center;color:var(--kikati-danger);padding:40px;">${KIKATI.esc(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

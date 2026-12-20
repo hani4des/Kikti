@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>العروض والباقات | كيكتي KIKATI</title>
+  <meta name="description" content="أقوى العروض والخصومات الموسمية وباقات الويكند من متجر كيكتي لكيكة الدخن." />
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-tag">وفّر مع كيكتي</span>
+      <h1>العروض والباقات الحصرية</h1>
+      <p style="color:var(--kikati-muted);max-width:600px;margin:0 auto;">استفد من باقات التوفير وأكواد الخصم المتجددة على أشهى كيكات الدخن.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" id="offers-list">
+      <p style="text-align:center;padding:40px;color:var(--kikati-muted);">جاري تحميل العروض الحالية...</p>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+      const wrap = document.getElementById('offers-list');
+      try {
+        const offers = await KIKATI.apiGet('/api/public/offers');
+        if (!offers.length) {
+          wrap.innerHTML = `<div class="card-box" style="text-align:center;padding:48px;">لا توجد عروض نشطة حالياً، تابعنا قريباً!</div>`;
+          return;
+        }
+
+        wrap.innerHTML = offers.map(o => {
+          const hasEnd = o.end_date && new Date(o.end_date) > new Date();
+          return `
+            <div class="offer-card reveal">
+              <div class="offer-media">
+                <img src="${KIKATI.esc(o.banner_image || '/assets/images/millet-dates-classic.png')}" alt="${KIKATI.esc(o.title_ar)}">
+              </div>
+              <div class="offer-content">
+                ${o.badge_text ? `<span class="section-tag" style="align-self:flex-start;">${KIKATI.esc(o.badge_text)}</span>` : ''}
+                <h2 style="font-size:1.65rem;font-weight:900;color:var(--kikati-brown);margin-bottom:8px;">${KIKATI.esc(o.title_ar)}</h2>
+                <p style="color:var(--kikati-pink);font-weight:700;margin-bottom:8px;">${KIKATI.esc(o.subtitle_ar || '')}</p>
+                <p style="color:var(--kikati-muted);margin-bottom:14px;">${KIKATI.esc(o.description_ar || '')}</p>
+                ${hasEnd ? `<div class="countdown-box js-countdown" data-end="${KIKATI.esc(o.end_date)}"></div>` : ''}
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+                  <a href="${KIKATI.esc(o.cta_link || '/products.html')}" class="btn btn-primary">${KIKATI.esc(o.cta_text || 'اطلب العرض الآن')}</a>
+                  <a href="https://wa.me/${KIKATI.esc(KIKATI.settings.whatsapp)}?text=${encodeURIComponent('مرحباً كيكتي 🍰، أود طلب عرض: ' + o.title_ar)}" target="_blank" rel="noopener" class="btn btn-whatsapp">اطلب عبر واتساب</a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const updateCountdowns = () => {
+          document.querySelectorAll('.js-countdown').forEach(el => {
+            const end = new Date(el.dataset.end + 'T23:59:59').getTime();
+            const diff = end - Date.now();
+            if (diff <= 0) {
+              el.innerHTML = '<span style="color:var(--kikati-danger);font-weight:700;">انتهى العرض</span>';
+              return;
+            }
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+            el.innerHTML = `
+              <div class="countdown-unit"><strong>${days}</strong><span>يوم</span></div>
+              <div class="countdown-unit"><strong>${hours}</strong><span>ساعة</span></div>
+              <div class="countdown-unit"><strong>${mins}</strong><span>دقيقة</span></div>
+              <div class="countdown-unit"><strong>${secs}</strong><span>ثانية</span></div>
+            `;
+          });
+        };
+        updateCountdowns();
+        setInterval(updateCountdowns, 1000);
+
+        if (window.lucide) window.lucide.createIcons();
+        KIKATI.initScrollReveal();
+      } catch (err) {
+        wrap.innerHTML = `<p style="text-align:center;color:var(--kikati-danger);">${KIKATI.esc(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

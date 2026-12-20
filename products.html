@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منتجاتنا | كيكتي KIKATI</title>
+  <meta name="description" content="تصفح جميع منتجات كيكتي من كيكة الدخن بالتمر، الجالكسي، النوتيلا، واللوتس بأسعار تبدأ من 40 ريال." />
+  <link rel="icon" href="/assets/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="section-tag">قائمة الكيكات</span>
+      <h1>منتجات كيكتي الفاخرة</h1>
+      <p style="color:var(--kikati-muted);max-width:600px;margin:0 auto;">اختر نكهتك المفضلة من كيكات الدخن الطازجة واطلبها مباشرة عبر المتجر أو الواتساب.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <!-- Filter & Search Bar -->
+      <div class="card-box" style="margin-bottom:28px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;" id="category-filters">
+          <button type="button" class="btn btn-primary btn-sm js-cat-btn" data-slug="all">الكل</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <input type="search" id="search-input" class="form-control" placeholder="ابحث عن نكهة..." style="min-width:210px;width:auto;" />
+          <select id="sort-select" class="form-control" style="width:auto;min-width:170px;">
+            <option value="default">الترتيب الافتراضي</option>
+            <option value="bestseller">الأكثر مبيعاً</option>
+            <option value="price_asc">السعر: من الأقل للأعلى</option>
+            <option value="price_desc">السعر: من الأعلى للأقل</option>
+            <option value="newest">الأحدث</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="products-status" style="display:none;text-align:center;padding:40px;color:var(--kikati-muted);"></div>
+      <div class="products-grid" id="catalog-grid"></div>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="/assets/js/store.js"></script>
+  <script>
+    (async function () {
+      await KIKATI.init();
+
+      const params = new URLSearchParams(window.location.search);
+      let activeCategory = params.get('category') || 'all';
+      let searchTerm = '';
+      let sortBy = 'default';
+
+      const filtersWrap = document.getElementById('category-filters');
+      const grid = document.getElementById('catalog-grid');
+      const statusBox = document.getElementById('products-status');
+
+      KIKATI.categories.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-outline btn-sm js-cat-btn';
+        btn.dataset.slug = c.slug;
+        btn.textContent = c.name_ar;
+        filtersWrap.appendChild(btn);
+      });
+
+      const syncCategoryButtons = () => {
+        filtersWrap.querySelectorAll('.js-cat-btn').forEach(btn => {
+          const isAct = btn.dataset.slug === activeCategory;
+          btn.classList.toggle('btn-primary', isAct);
+          btn.classList.toggle('btn-outline', !isAct);
+        });
+      };
+
+      async function loadProducts() {
+        statusBox.style.display = 'block';
+        statusBox.textContent = 'جاري تحميل كيكات الدخن الشهية...';
+        grid.innerHTML = '';
+        try {
+          const qs = new URLSearchParams();
+          if (activeCategory !== 'all') qs.set('category', activeCategory);
+          if (searchTerm) qs.set('search', searchTerm);
+          if (sortBy !== 'default') qs.set('sort', sortBy);
+
+          const products = await KIKATI.apiGet(`/api/public/products?${qs.toString()}`);
+          if (!products.length) {
+            statusBox.textContent = 'لا توجد منتجات مطابقة لبحثك حالياً.';
+            return;
+          }
+          statusBox.style.display = 'none';
+          grid.innerHTML = products.map(p => KIKATI.renderProductCard(p)).join('');
+          KIKATI.bindProductEvents(grid, products);
+          if (window.lucide) window.lucide.createIcons();
+          KIKATI.initScrollReveal();
+        } catch (err) {
+          statusBox.textContent = err.message;
+        }
+      }
+
+      filtersWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.js-cat-btn');
+        if (!btn) return;
+        activeCategory = btn.dataset.slug;
+        syncCategoryButtons();
+        loadProducts();
+      });
+
+      let debounceTimer;
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          searchTerm = e.target.value.trim();
+          loadProducts();
+        }, 280);
+      });
+
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        loadProducts();
+      });
+
+      syncCategoryButtons();
+      loadProducts();
+    })();
+  </script>
+</body>
+</html>

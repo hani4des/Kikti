@@ -1,0 +1,33 @@
+{
+  "name": "kikati-ecommerce",
+  "version": "1.0.0",
+  "description": "KIKATI | كيكتي - Arabic E-Commerce Platform & Admin Dashboard for Specialty Millet Cakes",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node backend/config/seed.js"
+  },
+  "keywords": [
+    "kikati",
+    "millet-cake",
+    "arabic-ecommerce",
+    "rtl",
+    "express",
+    "sqlite"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

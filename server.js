@@ -52,6 +52,10 @@ app.use(express.static(__dirname, {
   index: 'index.html'
 }));
 
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Unhandled server error:', err);

@@ -4,8 +4,7 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 
-// Initialize DB & seed demo data if empty
-require('./backend/config/seed');
+const { ensureReady } = require('./backend/config/seed');
 
 const publicRoutes = require('./backend/routes/publicRoutes');
 const adminRoutes = require('./backend/routes/adminRoutes');
@@ -38,6 +37,16 @@ app.use((req, res, next) => {
     return res.status(403).send('Forbidden');
   }
   next();
+});
+
+// Ensure DB schema & initial data are ready before handling API requests
+app.use('/api', async (req, res, next) => {
+  try {
+    await ensureReady();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 // API Routes

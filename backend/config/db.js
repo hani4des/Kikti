@@ -18,6 +18,9 @@ function initSchema() {
   const schemaPath = path.resolve(__dirname, '../../database/schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   db.exec(schemaSql);
+  try {
+    db.exec('ALTER TABLE testimonials ADD COLUMN customer_email TEXT;');
+  } catch { /* column already exists */ }
 }
 
 initSchema();

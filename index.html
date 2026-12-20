@@ -19,6 +19,11 @@
   <div id="site-header-mount"></div>
 
   <main>
+    <!-- Animated News & Offers Ticker Bar -->
+    <div class="news-ticker-wrap" id="news-ticker-wrap" style="display:none;">
+      <div class="news-ticker-inner" id="news-ticker-track"></div>
+    </div>
+
     <!-- Hero Slider Section -->
     <section class="hero-section">
       <div class="container">
@@ -122,6 +127,21 @@
   <script>
     (async function () {
       await KIKATI.init();
+
+      // 0. News & Offers Ticker
+      const tickerWrap = document.getElementById('news-ticker-wrap');
+      const tickerTrack = document.getElementById('news-ticker-track');
+      if (KIKATI.tickerItems && KIKATI.tickerItems.length) {
+        const itemsHtml = KIKATI.tickerItems.map(t => `
+          <a href="${KIKATI.esc(t.link_url || '/offers.html')}" class="news-ticker-item">
+            ${t.badge_text ? `<span class="news-ticker-badge">${KIKATI.esc(t.badge_text)}</span>` : ''}
+            <span>${KIKATI.esc(t.text_ar)}</span>
+          </a>
+        `).join('');
+        // Duplicate track for seamless continuous loop
+        tickerTrack.innerHTML = itemsHtml + itemsHtml;
+        tickerWrap.style.display = 'block';
+      }
 
       // 1. Hero Slider
       const track = document.getElementById('hero-track');
